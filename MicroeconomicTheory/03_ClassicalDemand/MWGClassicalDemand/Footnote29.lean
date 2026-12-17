@@ -106,7 +106,7 @@ theorem fn29τ2_rationalized {T : ℝ} (hT : T ≠ 0) (hT' : T ≤ 1 / 4) :
     have h' : Real.sqrt (1 - 4 * T) = 2 * T - 1 := by linarith
     nlinarith [Real.sqrt_nonneg (1 - 4 * T)]
   unfold fn29τ2
-  rw [div_eq_div_iff hden hT]
+  rw [div_eq_div_iff hden (mul_ne_zero (by norm_num : (2 : ℝ) ≠ 0) hT)]
   nlinarith [hs]
 
 /-- `1 + τ₁(T) = 19/(19 - 40T)`. -/
@@ -264,6 +264,7 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
         (1 - 2 * T + Real.sqrt (1 - 4 * T)) / (1 + Real.sqrt (1 - 4 * T)) := by
       rw [hstep]
       field_simp [hnum, hden.ne']
+      exact hsquare
     calc
       fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 =
           (2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T))) *
@@ -273,7 +274,6 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
       _ = 2 * T * (1 - 2 * T + Real.sqrt (1 - 4 * T)) /
           (1 + Real.sqrt (1 - 4 * T)) ^ 2 := by
         field_simp [hnum, hden.ne']
-        ring
       _ = T := by
         rw [hsquare]
         rw [mul_div_mul_right (2 * T) 2 hden.ne']
