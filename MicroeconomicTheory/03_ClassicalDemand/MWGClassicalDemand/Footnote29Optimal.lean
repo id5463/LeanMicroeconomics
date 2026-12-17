@@ -260,7 +260,7 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
               2 * β * Real.sqrt (fn29Demand α β p w 1)) *
               Real.sqrt (fn29Demand α β p w 1)) *
             (y 1 - fn29Demand α β p w 1) := by
-        rw [← eg]
+        field_simp [hxg.ne', hsx.ne'] <;> ring
       exact hsum.trans_eq hmd
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
@@ -362,7 +362,7 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
               (show 0 ≤ (1 + α) / (2 * w) by positivity)
             have hbound : (1 + α) / (2 * w) * w = (1 + α) / 2 := by
               field_simp [hw0.ne']
-            nlinarith only [htan, hc0, hc1, hc2', hbudget, hbound]
+            nlinarith [htan, hc0, hc1, hc2', hbudget, hbound]
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
         · -- Interior regime: all three coefficients equal `p_l / W`.
           have hw' : fn29CritWealth α β p ≤ w := le_of_not_ge hc
@@ -412,7 +412,6 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
               have hkeyp : fn29FullIncome β p w * p 1 = w * p 1 + β ^ 2 * p 2 ^ 2 := by
                 rw [hkey]
                 field_simp [hp1.ne']
-                ring
               have hWp : fn29FullIncome β p w * p 1 *
                   (Real.log (fn29Utility α β y) -
                     Real.log (fn29Utility α β (fn29Demand α β p w))) ≤ 0 := by
