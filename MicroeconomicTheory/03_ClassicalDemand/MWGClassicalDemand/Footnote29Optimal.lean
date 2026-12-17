@@ -247,7 +247,21 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
               2 * β * Real.sqrt (fn29Demand α β p w 1)) *
               Real.sqrt (fn29Demand α β p w 1)) *
             (y 1 - fn29Demand α β p w 1) := by
-      nlinarith only [hsum, eg]
+      have hmd : (1 - α) *
+          ((y 2 - fn29Demand α β p w 2 +
+              β / Real.sqrt (fn29Demand α β p w 1) *
+                (y 1 - fn29Demand α β p w 1)) /
+            (fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1))) =
+          (1 - α) / (fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1)) *
+            (y 2 - fn29Demand α β p w 2) +
+          (1 - α) * β / ((fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1)) *
+              Real.sqrt (fn29Demand α β p w 1)) *
+            (y 1 - fn29Demand α β p w 1) := by
+        rw [← eg]
+      exact hsum.trans_eq hmd
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
 inequality is at most `(1+α)p₂/(2w)`. -/
@@ -348,7 +362,6 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
               (show 0 ≤ (1 + α) / (2 * w) by positivity)
             have hbound : (1 + α) / (2 * w) * w = (1 + α) / 2 := by
               field_simp [hw0.ne']
-              ring
             nlinarith only [htan, hc0, hc1, hc2', hbudget, hbound]
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
         · -- Interior regime: all three coefficients equal `p_l / W`.
@@ -395,7 +408,27 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             have hWdiff : fn29FullIncome β p w *
                 (Real.log (fn29Utility α β y) -
                   Real.log (fn29Utility α β (fn29Demand α β p w))) ≤ 0 := by
-              nlinarith [htW, hpy, hkey]
+              have hpy1 := mul_le_mul_of_nonneg_left hpy hp1.le
+              have hkeyp : fn29FullIncome β p w * p 1 = w * p 1 + β ^ 2 * p 2 ^ 2 := by
+                rw [hkey]
+                field_simp [hp1.ne']
+                ring
+              have hWp : fn29FullIncome β p w * p 1 *
+                  (Real.log (fn29Utility α β y) -
+                    Real.log (fn29Utility α β (fn29Demand α β p w))) ≤ 0 := by
+                nlinarith [htW, hpy1, hkeyp]
+              have hre : p 1 * (fn29FullIncome β p w *
+                  (Real.log (fn29Utility α β y) -
+                    Real.log (fn29Utility α β (fn29Demand α β p w)))) =
+                  fn29FullIncome β p w * p 1 *
+                    (Real.log (fn29Utility α β y) -
+                      Real.log (fn29Utility α β (fn29Demand α β p w))) := by ring
+              have hle : p 1 * (fn29FullIncome β p w *
+                  (Real.log (fn29Utility α β y) -
+                    Real.log (fn29Utility α β (fn29Demand α β p w)))) ≤ p 1 * 0 := by
+                rw [mul_zero, hre]
+                exact hWp
+              exact le_of_mul_le_mul_left hle hp1
             exact le_of_mul_le_mul_left (by simpa using hWdiff) hW
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
   · -- Zero wealth: the budget set is `{0}`.
