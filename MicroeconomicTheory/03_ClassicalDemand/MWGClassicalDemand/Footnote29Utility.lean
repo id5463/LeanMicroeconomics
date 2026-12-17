@@ -168,7 +168,7 @@ theorem fn29Utility_monotone {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
   have hy0' : 0 < y 0 := lt_of_le_of_lt hx0 (hxy 0)
   have hyg : 0 < y 2 + 2 * β * Real.sqrt (y 1) := by
     have hsy : 0 ≤ Real.sqrt (y 1) := Real.sqrt_nonneg _
-    have h2 := hxy 2
+    have hy2' : 0 < y 2 := lt_of_le_of_lt hx2 (hxy 2)
     positivity
   have hlt : fn29Utility α β x < fn29Utility α β y := by
     rcases (show 0 ≤ x 2 + 2 * β * Real.sqrt (x 1) by positivity).lt_or_eq with hxg | hxg
@@ -291,7 +291,7 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
     obtain ⟨hx0, hxg⟩ := fn29_pos_parts hα0 hα1 hβ hx.1 hx.2
     obtain ⟨hy0, hyg⟩ := fn29_pos_parts hα0 hα1 hβ hy.1 hy.2
     have hb' : 0 ≤ 1 - a := by linarith
-    have hsc := fn29_sqrt_concave (hx.1 1) (hy.1 1) ha hb'
+    have hsc := fn29_sqrt_concave (hx.1 1) (hy.1 1) ha (show a ≤ 1 by linarith)
     refine ⟨?_, ?_⟩
     · intro l
       fin_cases l <;> simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
@@ -310,7 +310,7 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
             2 * β * (a * Real.sqrt (x 1) + (1 - a) * Real.sqrt (y 1)) := by
           rw [e]
           rcases ha.lt_or_eq with ha' | ha'
-          · exact add_pos_of_nonneg_of_pos h1 (mul_pos (by linarith) hyg)
+          · exact add_pos_of_nonneg_of_pos h1 (mul_pos (show (0 : ℝ) < 1 - a by linarith) hyg)
           · rw [ha'.symm, zero_mul, zero_add, sub_zero, one_mul]
             exact hyg
         linarith
@@ -471,10 +471,10 @@ theorem fn29Utility_quasiconcaveOn {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
         exact hx.2
       · rcases ha.lt_or_eq with ha' | ha'
         · rcases hb.lt_or_eq with hb' | hb'
-          · exact ((fn29Utility_strictlyQuasiconcaveOn_pos hα0 hα1 hβ).2 hx' hy' hxy a ha'
-              (by linarith) r hx.2 hy.2).le
+          · exact ((fn29Utility_strictlyQuasiconcaveOn_pos hα0 hα1 hβ).2 x hx' y hy' hxy a ha'
+              (show a < 1 by linarith) r hx.2 hy.2).le
           · have ha1 : a = 1 := by linarith
-            rw [hb', ha1, one_smul, zero_smul, add_zero]
+            rw [hb'.symm, ha1, one_smul, zero_smul, add_zero]
             exact hx.2
         · rw [ha'.symm, zero_smul, sub_zero, one_smul, zero_add]
           exact hy.2
@@ -492,10 +492,6 @@ theorem fn29_prefConvex {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 <
     PrefConvex (nonnegOrthant 3) (utilityPref (fn29Utility α β)) :=
   (prefConvex_iff_quasiconcaveOn (convex_nonnegOrthant 3)
     (representsOn_utilityPref _ _)).mpr (fn29Utility_quasiconcaveOn hα0 hα1 hβ)
-
-/-! ## Global UMP: feasibility, optimality, uniqueness and indirect utility -/
-
-/-- Dot product in `Fin 3`. -/
 
 end MWG.ClassicalDemand
 
