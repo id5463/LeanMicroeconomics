@@ -64,15 +64,15 @@ theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
       have hstrict := (fn29Utility_strictlyQuasiconcaveOn_pos hα0 hα1 hβ).2
         (fn29Demand α β p w) hxS y hyS (Ne.symm hne) (1 / 2 : ℝ)
         (by norm_num) (by norm_num) (fn29Utility α β (fn29Demand α β p w))
-        ht0.le heq.ge
+        le_rfl heq.ge
       have hmidB : (1 / 2 : ℝ) • fn29Demand α β p w + (1 - 1 / 2) • y ∈ budgetSet p w :=
-        convex_budgetSet p w hxB.1 hy.1 (by norm_num) (by norm_num) (by norm_num)
+        convex_budgetSet p w hxB hy (by norm_num) (by norm_num) (by norm_num)
       have hle := hmax _ hmidB
       linarith
     · -- Zero wealth: both bundles are `0`.
       subst w
       rw [budgetSet_zero_wealth hp, Set.mem_singleton_iff] at hy
-      rw [hy.symm, fn29Demand_zero_wealth hα0 hα1 hβ hp]
+      rw [hy, fn29Demand_zero_wealth hα0 hα1 hβ hp]
       simp
   · rintro rfl
     exact ⟨fn29Demand_mem_budgetSet hα0 hα1 hβ hp hw |>.1,
@@ -149,7 +149,8 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
         Real.log_mul (by positivity : (2 : ℝ) * α ≠ 0) hw0.ne',
         Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hα0.ne',
         Real.log_mul h1.ne' hw0.ne', Real.log_mul h2.ne' hp0.ne', Real.log_mul h2.ne' hp1.ne',
-        Real.log_div hKc.ne' hden.ne', Real.log_mul hKc.ne' (Real.rpow_pos_of_pos hw0 _).ne',
+        Real.log_div (mul_pos hKc (Real.rpow_pos_of_pos hw0 _)).ne' hden.ne',
+        Real.log_mul hKc.ne' (Real.rpow_pos_of_pos hw0 _).ne',
         Real.log_rpow hw0, fn29_log_Kc hα0 hα1 hβ,
         Real.log_mul hp0.ne' (Real.rpow_pos_of_pos hp1 _).ne', Real.log_rpow hp0, Real.log_rpow hp1]
       ring
