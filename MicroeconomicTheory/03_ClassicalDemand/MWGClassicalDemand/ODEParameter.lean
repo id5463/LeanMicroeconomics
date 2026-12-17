@@ -53,7 +53,6 @@ theorem uniform_taylor_on_compact_convex {V W : Type*}
   simp only [hφ] at key
   rw [map_sub]
   convert key using 2
-  ring
 
 /-- Differentiable dependence of an ODE endpoint on a parameter, given a solution of the
 variational equation along the base trajectory. -/
@@ -90,6 +89,7 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
   set C := Real.exp (M * (b - a)) - 1 with hC
   have hC0 : 0 ≤ C := by
     have := Real.add_one_le_exp (M * (b - a))
+    rw [hC]
     linarith
   have hlipdep : ∀ q ∈ Metric.closedBall q₁ 1, ∀ s ∈ Set.Icc a b,
       ‖Y q s - Y q₁ s‖ ≤ C * ‖q - q₁‖ := by
@@ -117,7 +117,7 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
     intro s hs
     have h2 := hgr s hs
     rw [gronwallBound_of_K_ne_0 hMpos.ne'] at h2
-    simp only [zero_mul, zero_add, sub_zero] at h2
+    simp only [zero_mul, zero_add] at h2
     refine h2.trans ?_
     have hexp : Real.exp (M * (s - a)) ≤ Real.exp (M * (b - a)) :=
       Real.exp_le_exp.mpr (by nlinarith [hs.2, hMpos.le])
@@ -162,11 +162,10 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
         simp only [hx, hy, he, Prod.mk_sub_mk, Prod.mk_add_mk, sub_self, add_zero,
           add_sub_cancel_left]
         congr 2
-        ring
       have hsplit : G y - G x - fderiv ℝ G x (0, k, D s k) =
           (G y - G x - fderiv ℝ G x (y - x)) + fderiv ℝ G x (0, 0, e) := by
         rw [hba, map_add]
-        ring
+        abel
       have hnba : ‖y - x‖ ≤ (1 + C) * ‖k‖ := by
         have hd := hlipdep _ hq s hs'
         rw [add_sub_cancel_left] at hd
@@ -190,7 +189,7 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
       linarith)
   have h5 := hgr b ⟨hab, le_rfl⟩
   rw [gronwallBound_of_K_ne_0 hMpos.ne'] at h5
-  simp only [zero_mul, zero_add, sub_zero, mul_one] at h5
+  simp only [zero_mul, zero_add] at h5
   change ‖Y (q₁ + k) b - Y q₁ b - D b k‖ ≤ ε * ‖k‖
   refine h5.trans ?_
   have h6 : ε' * ((1 + C) * ‖k‖) / M * (Real.exp (M * (b - a)) - 1) =
