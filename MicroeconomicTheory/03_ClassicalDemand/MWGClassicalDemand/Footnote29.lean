@@ -106,7 +106,7 @@ theorem fn29τ2_rationalized {T : ℝ} (hT : T ≠ 0) (hT' : T ≤ 1 / 4) :
     have h' : Real.sqrt (1 - 4 * T) = 2 * T - 1 := by linarith
     nlinarith [Real.sqrt_nonneg (1 - 4 * T)]
   unfold fn29τ2
-  field_simp [hT, hden]
+  rw [div_eq_div_iff hden.ne' hT]
   nlinarith [hs]
 
 /-- `1 + τ₁(T) = 19/(19 - 40T)`. -/
@@ -127,8 +127,9 @@ theorem fn29_one_add_τ2_inv {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hstep : 1 + fn29τ2 T =
       (1 + Real.sqrt (1 - 4 * T)) / (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
     unfold fn29τ2
+    rw [eq_div_iff hden.ne']
     field_simp [hden.ne']
-    ring_nf
+    ring
   rw [hstep, one_div_div, div_eq_iff hnum.ne']
   nlinarith [hs]
 
@@ -207,6 +208,7 @@ theorem fn29_demand1 {t : ℝ} (ht : 0 ≤ t) :
     field_simp <;> ring_nf
   · simp [fn29_vec3_one]
   · simp [fn29_vec3_two]
+    norm_num
 
 /-- Demand on good 1 along tax 1's price path. -/
 theorem fn29_demand1_zero {t : ℝ} (ht : 0 ≤ t) :
@@ -240,10 +242,27 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     have hS : 0 ≤ Real.sqrt (1 - 4 * T) := Real.sqrt_nonneg _
     linarith
   have hkey : fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 = T := by
-    rw [hinv]
-    unfold fn29τ2
-    field_simp [hden.ne', hnum]
-    nlinarith [hs]
+    have hstep := fn29_one_add_τ2_inv hT hT'
+    have hsquare : (1 + Real.sqrt (1 - 4 * T)) ^ 2 =
+        2 * (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by nlinarith [hs]
+    have hrecip : 1 / (1 + fn29τ2 T) =
+        (1 - 2 * T + Real.sqrt (1 - 4 * T)) / (1 + Real.sqrt (1 - 4 * T)) := by
+      rw [hstep]
+      field_simp [hnum, hden.ne']
+    calc
+      fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 =
+          (2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T))) *
+            ((1 - 2 * T + Real.sqrt (1 - 4 * T)) /
+              (1 + Real.sqrt (1 - 4 * T))) ^ 2 := by
+        rw [fn29τ2, hrecip]
+      _ = 2 * T * (1 - 2 * T + Real.sqrt (1 - 4 * T)) /
+          (1 + Real.sqrt (1 - 4 * T)) ^ 2 := by
+        field_simp [hnum, hden.ne']
+        ring
+      _ = T := by
+        rw [hsquare]
+        field_simp [hden.ne']
+        ring
   have hsq : (1 / (1 + fn29τ2 T)) ^ 2 = 1 / (1 + fn29τ2 T) ^ 2 := by
     rw [div_pow, one_pow]
   rw [← hsq]
@@ -588,7 +607,6 @@ theorem fn29_exp_p2_u0 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hb : fn29β = 1 := rfl
   rw [hp1, hp2, hb]
   field_simp [hCne, hx.ne']
-  ring
 
 /-- Hicksian demand on good 2 at `p²(s)`, `u⁰`. -/
 theorem fn29_hicks2_one {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
@@ -657,6 +675,7 @@ theorem fn29_av2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     rw [fn29_demand2_line (hmem s hs)]
     have hneg : s ^ (-2 : ℤ) = (s ^ 2)⁻¹ := by
       rw [zpow_neg]
+      rfl
     rw [hneg, one_div]
   rw [intervalIntegral.integral_congr hcongr]
   have hderiv : ∀ s ∈ Set.uIcc (1 + fn29τ2 T) 1,
@@ -668,13 +687,14 @@ theorem fn29_av2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     refine hd1.congr_deriv ?_
     have hval : s ^ (-2 : ℤ) = (s ^ 2)⁻¹ := by
       rw [zpow_neg]
+      rfl
     rw [hval]
     ring
   have hint : IntervalIntegrable (fun s : ℝ => s ^ (-2 : ℤ)) volume (1 + fn29τ2 T) 1 := by
     apply ContinuousOn.intervalIntegrable
     refine ContinuousOn.zpow₀ continuousOn_id (-2) ?_
     intro s hs
-    exact Or.inl (ne_of_gt (by linarith [hmem s hs]))
+    exact Or.inl (ne_of_gt (lt_of_lt_of_le zero_lt_one (hmem s hs)))
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   field_simp
   ring
@@ -777,7 +797,6 @@ theorem fn29DwlAV1T_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     have h1' : 1 + fn29τ1 T = 19 / (19 - 40 * T) := fn29_one_add_τ1 hT'
     rw [h1', hτ']
     field_simp [hd]
-    ring
   rw [fn29DwlAV1, fn29DwlAV1T, hlog, hfrac]
   ring
 
@@ -966,7 +985,6 @@ theorem fn29DwlAV1T_expansion :
     have hcoef : -(19 / 40 : ℝ) * (-(40 / 19) / (1 - 40 * T / 19)) =
         (1 - 40 * T / 19)⁻¹ := by
       field_simp [hu.ne']
-      ring
     rw [hcoef]
   have hH' : HasDerivAt H ((40 / 19 : ℝ)) 0 := by
     have h1 : HasDerivAt (fun s : ℝ => (1 - 40 * s / 19)⁻¹) (40 / 19) 0 := by
@@ -1006,7 +1024,7 @@ theorem fn29DwlCV2T_expansion :
       (fn29_v_hasDerivAt T).sqrt hvT.ne'
     have h2 : HasDerivAt (fun s : ℝ => (1 : ℝ) / 2 - id s - Real.sqrt (1 - 4 * s) / 2)
         (0 - 1 - (-4 / (2 * Real.sqrt (1 - 4 * T))) / 2) T :=
-      ((hasDerivAt_const (1 / 2 : ℝ) T).sub (hasDerivAt_id' T)).sub (h1.div_const 2)
+      ((hasDerivAt_const (x := T) (c := (1 / 2 : ℝ))).sub (hasDerivAt_id' T)).sub (h1.div_const 2)
     rw [hF]
     refine h2.congr_deriv ?_
     simp only [hH]
@@ -1021,7 +1039,7 @@ theorem fn29DwlCV2T_expansion :
     have h2 : HasDerivAt (fun s : ℝ => (Real.sqrt (1 - 4 * s))⁻¹)
         (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := by
       have hbase : (1 : ℝ) - 4 * 0 = 1 := by norm_num
-      simpa only [hbase, Real.sqrt_one] using
+      simpa only [hbase, Real.sqrt_one, Pi.inv_apply] using
         h1.inv (by rw [hbase, Real.sqrt_one]; norm_num)
     have h3 : HasDerivAt (fun s : ℝ => -1 + (Real.sqrt (1 - 4 * s))⁻¹)
         (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := h2.const_add (-1)
@@ -1071,7 +1089,7 @@ theorem eventually_lt_of_taylor2 {F G : ℝ → ℝ} {c₁ d₁ c₂ d₂ : ℝ}
   · set ε := (c₂ - c₁) / 4 with hε
     have hε0 : 0 < ε := by rw [hε]; linarith
     have hden : 0 < 4 * (|d₁ - d₂| + 1) := by positivity
-    have hbound : 0 < (c₂ - c₁) / (4 * (|d₁ - d₂| + 1)) := div_pos hc hden
+    have hbound : 0 < (c₂ - c₁) / (4 * (|d₁ - d₂| + 1)) := div_pos (by linarith) hden
     have hgt : ∀ᶠ T in 𝓝[>] (0 : ℝ), T < (c₂ - c₁) / (4 * (|d₁ - d₂| + 1)) :=
       (gt_mem_nhds hbound).filter_mono hle
     filter_upwards [hF'.def hε0, hG'.def hε0, self_mem_nhdsWithin, hT1, hgt]
