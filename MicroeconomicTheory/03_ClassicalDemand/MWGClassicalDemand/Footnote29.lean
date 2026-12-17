@@ -106,7 +106,7 @@ theorem fn29τ2_rationalized {T : ℝ} (hT : T ≠ 0) (hT' : T ≤ 1 / 4) :
     have h' : Real.sqrt (1 - 4 * T) = 2 * T - 1 := by linarith
     nlinarith [Real.sqrt_nonneg (1 - 4 * T)]
   unfold fn29τ2
-  rw [div_eq_div_iff hden.ne' hT]
+  rw [div_eq_div_iff hden hT]
   nlinarith [hs]
 
 /-- `1 + τ₁(T) = 19/(19 - 40T)`. -/
@@ -127,9 +127,19 @@ theorem fn29_one_add_τ2_inv {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hstep : 1 + fn29τ2 T =
       (1 + Real.sqrt (1 - 4 * T)) / (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
     unfold fn29τ2
-    rw [eq_div_iff hden.ne']
-    field_simp [hden.ne']
-    ring
+    calc
+      1 + 2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T)) =
+          (1 - 2 * T + Real.sqrt (1 - 4 * T)) /
+              (1 - 2 * T + Real.sqrt (1 - 4 * T)) +
+            2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
+        rw [div_self hden.ne']
+      _ = ((1 - 2 * T + Real.sqrt (1 - 4 * T)) + 2 * T) /
+            (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
+        rw [← add_div]
+      _ = (1 + Real.sqrt (1 - 4 * T)) /
+            (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
+        congr 1
+        ring
   rw [hstep, one_div_div, div_eq_iff hnum.ne']
   nlinarith [hs]
 
@@ -244,7 +254,12 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hkey : fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 = T := by
     have hstep := fn29_one_add_τ2_inv hT hT'
     have hsquare : (1 + Real.sqrt (1 - 4 * T)) ^ 2 =
-        2 * (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by nlinarith [hs]
+        2 * (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
+      calc
+        (1 + Real.sqrt (1 - 4 * T)) ^ 2 =
+            1 + 2 * Real.sqrt (1 - 4 * T) + Real.sqrt (1 - 4 * T) ^ 2 := by ring
+        _ = 1 + 2 * Real.sqrt (1 - 4 * T) + (1 - 4 * T) := by rw [hs]
+        _ = 2 * (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by ring
     have hrecip : 1 / (1 + fn29τ2 T) =
         (1 - 2 * T + Real.sqrt (1 - 4 * T)) / (1 + Real.sqrt (1 - 4 * T)) := by
       rw [hstep]
@@ -254,15 +269,15 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
           (2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T))) *
             ((1 - 2 * T + Real.sqrt (1 - 4 * T)) /
               (1 + Real.sqrt (1 - 4 * T))) ^ 2 := by
-        rw [fn29τ2, hrecip]
+        rw [hrecip, fn29τ2]
       _ = 2 * T * (1 - 2 * T + Real.sqrt (1 - 4 * T)) /
           (1 + Real.sqrt (1 - 4 * T)) ^ 2 := by
         field_simp [hnum, hden.ne']
         ring
       _ = T := by
         rw [hsquare]
-        field_simp [hden.ne']
-        ring
+        rw [mul_div_mul_right (2 * T) 2 hden.ne']
+        norm_num
   have hsq : (1 / (1 + fn29τ2 T)) ^ 2 = 1 / (1 + fn29τ2 T) ^ 2 := by
     rw [div_pow, one_pow]
   rw [← hsq]
@@ -1039,7 +1054,11 @@ theorem fn29DwlCV2T_expansion :
     have h2 : HasDerivAt (fun s : ℝ => (Real.sqrt (1 - 4 * s))⁻¹)
         (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := by
       have hbase : (1 : ℝ) - 4 * 0 = 1 := by norm_num
-      simpa only [hbase, Real.sqrt_one, Pi.inv_apply] using
+      have hinvfun : (fun s : ℝ => Real.sqrt (1 - 4 * s))⁻¹ =
+          fun s : ℝ => (Real.sqrt (1 - 4 * s))⁻¹ := by
+        funext s
+        rw [Pi.inv_apply]
+      simpa only [hinvfun, hbase, Real.sqrt_one] using
         h1.inv (by rw [hbase, Real.sqrt_one]; norm_num)
     have h3 : HasDerivAt (fun s : ℝ => -1 + (Real.sqrt (1 - 4 * s))⁻¹)
         (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := h2.const_add (-1)
