@@ -56,11 +56,13 @@ theorem fn29p0_pos : StrictlyPositive fn29p0 := by
 
 theorem fn29p1_pos {t : ℝ} (ht : 0 ≤ t) : StrictlyPositive (fn29p1 t) := by
   intro l
-  fin_cases l <;> simp [fn29p1, fn29p0, priceLine] <;> linarith
+  fin_cases l <;> simp [fn29p1, fn29p0, priceLine]
+  linarith
 
 theorem fn29p2_pos {s : ℝ} (hs : 0 ≤ s) : StrictlyPositive (fn29p2 s) := by
   intro l
-  fin_cases l <;> simp [fn29p2, fn29p0, priceLine] <;> linarith
+  fin_cases l <;> simp [fn29p2, fn29p0, priceLine]
+  linarith
 
 theorem fn29_fullIncome_p0 : fn29FullIncome fn29β fn29p0 fn29w = 19 / 4 := by
   norm_num [fn29FullIncome, fn29β, fn29p0, fn29w]
@@ -214,9 +216,10 @@ theorem fn29_demand1 {t : ℝ} (ht : 0 ≤ t) :
   simp only [fn29α, fn29β, fn29p1, fn29p0, priceLine]
   funext l
   fin_cases l
-  · simp [fn29_vec3_zero]
-    field_simp <;> ring_nf
-  · simp [fn29_vec3_one]
+  · simp
+    field_simp
+    ring_nf
+  · simp
   · simp [fn29_vec3_two]
     norm_num
 
