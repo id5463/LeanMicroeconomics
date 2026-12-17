@@ -8,7 +8,7 @@ Shephard's lemma, the Slutsky equation and Roy's identity (3.G), integrability (
 welfare evaluation (3.I), the strong axiom (3.J), Appendix 3.A on continuity and
 differentiability of Walrasian demand, the end-of-chapter exercises, and Mathematical
 Appendix Sections M.C, M.E, M.F, M.G, M.H, M.J, M.K and M.L. The audit passed
-**952 theorems and 1155 declarations across 78 modules**. Coverage is in the
+**954 theorems and 1157 declarations across 79 modules**. Coverage is in the
 [source map](docs/source-map.md); its first section lists the items still OPEN.
 Departures from the printed text are in [corrections](docs/corrections.md).
 
@@ -98,6 +98,7 @@ Walrasian demand correspondence `walrasianDemand` and the indirect utility `indi
 | [HardSecondOrder](MWGClassicalDemand/HardSecondOrder.lean) | 3 | Second-order necessary conditions, p. 958 |
 | [HardEnvelope](MWGClassicalDemand/HardEnvelope.lean) | 3 | Theorem M.L.1 with only v differentiable; the constraint qualification is needed |
 | [HardSard](MWGClassicalDemand/HardSard.lean) | 6 | Theorem M.E.2, the transversality theorem |
+| [ODEParameter](MWGClassicalDemand/ODEParameter.lean) | 2 | Uniform Taylor remainder on compact convex sets in normed spaces; differentiable ODE endpoint dependence on parameters over arbitrary closed intervals and proper normed state spaces |
 | [FrobeniusDependence](MWGClassicalDemand/FrobeniusDependence.lean) | 2 | Uniform first-order Taylor remainder on compact convex sets; differentiable dependence of an ODE solution on a parameter, given a solution of the variational equation (two Gronwall estimates) |
 | [FrobeniusTheorem](MWGClassicalDemand/FrobeniusTheorem.lean) | 8 | Frobenius' theorem (sufficiency) for `∂Z/∂q = f(q, Z)` on `ℝ^L × ℝ` by integration along rays: global existence, uniqueness, differentiability via the variational equation and the integrability condition; family strictly increasing, onto and continuous in the initial value |
 | [FrobeniusIntegrability](MWGClassicalDemand/FrobeniusIntegrability.lean) | 12 | (3.H.2) in logarithmic coordinates; symmetry of `S` as the integrability condition; existence of solutions of (3.H.2) for any `L` (`frob_3_H_2_exists`, `frob_expenditure_family`); the integrability theorem from primitive hypotheses (`integrability_general`) |
