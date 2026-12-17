@@ -40,4 +40,4 @@ jobs:
           done
           exit 1
       - name: Compile current proof modules
-        run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.Footnote29
+        run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.LastWelfare MWGClassicalDemand.ODEParameter MWGClassicalDemand.FrobeniusDependence MWGClassicalDemand.FrobeniusTheorem MWGClassicalDemand.Footnote29
