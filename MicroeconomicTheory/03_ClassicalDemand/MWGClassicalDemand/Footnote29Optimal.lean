@@ -227,8 +227,7 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
   have hmul0 := mul_le_mul_of_nonneg_left h0 hα0.le
   have hmulg := mul_le_mul_of_nonneg_left (hg.trans hstep) h1.le
   rw [← mul_div_assoc] at hmulg
-  rw [eg]
-  linarith [hmul0, hmulg]
+  nlinarith [hmul0, hmulg, eg]
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
 inequality is at most `(1+α)p₂/(2w)`. -/
@@ -266,6 +265,7 @@ theorem fn29_corner_coeff_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
   linarith
 
 /-- Global optimality of `fn29Demand` in the UMP. -/
+set_option maxHeartbeats 800000 in
 theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (hw : 0 ≤ w)
     {y : Fin 3 → ℝ} (hy : y ∈ budgetSet p w) :
@@ -313,7 +313,7 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             Real.mul_self_sqrt
               (div_nonneg (mul_nonneg h1.le hw0.le) (mul_nonneg (by positivity) hp1.le))
           have hc0 : α / (2 * α * w / ((1 + α) * p 0)) * (y 0 - 2 * α * w / ((1 + α) * p 0)) =
-              (1 + α) * p 0 / (2 * w) * y 0 - (1 + α) / 2 := by
+              (1 + α) * p 0 / (2 * w) * y 0 - α := by
             field_simp [hα0.ne', hw0.ne', h2.ne'] <;> ring_nf
           have hden : 2 * β * s * s = 2 * β * ((1 - α) * w / ((1 + α) * p 1)) := by
             rw [mul_assoc, hsq]
@@ -356,7 +356,8 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             field_simp [hα0.ne', hWne, hp0.ne'] <;> ring
           have hc1 : (1 - α) * β / ((1 - α) * fn29FullIncome β p w / p 2 * (β * p 2 / p 1)) *
               (y 1 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
-              p 1 / fn29FullIncome β p w * y 1 - (1 - α) := by
+              p 1 / fn29FullIncome β p w * y 1 -
+                β ^ 2 * p 2 ^ 2 / (p 1 * fn29FullIncome β p w) := by
             field_simp [h1.ne', hβ.ne', hWne, hp1.ne', hp2.ne'] <;> ring_nf
           have hc2 : (1 - α) / ((1 - α) * fn29FullIncome β p w / p 2) *
               (y 2 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
@@ -379,9 +380,6 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
     rw [budgetSet_zero_wealth hp, Set.mem_singleton_iff] at hy
     subst hy
     rw [fn29Demand_zero_wealth hα0 hα1 hβ hp]
-
-/-- Global uniqueness of the Walrasian demand: `x(p, w) = {fn29Demand p w}` for `p ≫ 0`,
-`w ≥ 0`. -/
 
 end MWG.ClassicalDemand
 

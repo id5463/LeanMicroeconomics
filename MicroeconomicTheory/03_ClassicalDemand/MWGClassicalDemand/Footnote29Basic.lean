@@ -11,6 +11,9 @@ namespace MWG.ClassicalDemand
 
 open MWG.ConsumerChoice Kreps.PreferenceProperties Filter Topology Asymptotics
 
+/-- Global uniqueness of the Walrasian demand: `x(p, w) = {fn29Demand p w}` for `p ≫ 0`,
+`w ≥ 0`. -/
+set_option maxHeartbeats 800000 in
 theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (hw : 0 ≤ w) :
     walrasianDemand (fn29Utility α β) p w = {fn29Demand α β p w} := by
@@ -97,8 +100,6 @@ theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
         rw [heq, hlogx] at hlogy'
         linarith
       have hsum0 : α * (y 0 / x0 - 1) + (1 - α) * (yg / xg - 1) ≤ 0 := by
-        have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ 1 by norm_num)
-        rw [hlogx, hlogy] at ht'
         have h0' := mul_le_mul_of_nonneg_left hlog0 hα0.le
         have hg' := mul_le_mul_of_nonneg_left hstep h1.le
         have e0 : α / x0 * (y 0 - x0) = α * (y 0 / x0 - 1) := by field_simp [hx0'.ne']
@@ -175,7 +176,6 @@ theorem fn29_log_Kc {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
   rw [Real.log_mul h2αβ (by positivity), Real.log_rpow h1]
   rw [Real.log_mul h2α (by positivity), Real.log_rpow hβ]
   rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by positivity), Real.log_rpow hα0]
-  ring
 
 /-- Logarithm of the interior constant `C(p₁, p₃)`. -/
 theorem fn29_log_const {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {p : Fin 3 → ℝ}
@@ -204,7 +204,7 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
   rcases hw.lt_or_eq with hw0 | hw0
   · by_cases hc : w ≤ fn29CritWealth α β p
     · simp only [fn29Demand_corner hc, fn29Indirect, ite_eq_left hc, fn29IndirectCorner,
-        fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, add_zero]
+        fn29Utility, fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, add_zero]
       have hx0 : 0 < 2 * α * w / ((1 + α) * p 0) :=
         div_pos (mul_pos (by positivity) hw0) (mul_pos (by positivity) hp0)
       have hx1 : 0 < (1 - α) * w / ((1 + α) * p 1) :=
@@ -235,7 +235,7 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
         Real.log_mul hp0.ne' (Real.rpow_pos_of_pos hp1 _).ne', Real.log_rpow hp0, Real.log_rpow hp1]
       ring
     · simp only [fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc), fn29Indirect,
-        ite_eq_right hc, fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
+        ite_eq_right hc, fn29Utility, fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
       have hW : 0 < fn29FullIncome β p w := by
         unfold fn29FullIncome
         exact add_pos_of_pos_of_nonneg hw0
