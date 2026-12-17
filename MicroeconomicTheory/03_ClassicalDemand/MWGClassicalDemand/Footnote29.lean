@@ -384,7 +384,7 @@ theorem fn29_hicks1_zero {t : ℝ} (ht : 0 ≤ t) :
 /-- Equation (3.I.6) for tax 1: `-CV(p⁰, p¹, w) - t h₁(p¹, u⁰) = fn29DwlCV1 t`. -/
 theorem fn29_dwl_cv1_eq {t : ℝ} (ht : 0 ≤ t) :
     -compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p1 t) fn29w -
-      t * fn29Hicks fn29α fn29β (fn29p1 t)
+      t * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β) (fn29p1 t)
         (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 0 =
       fn29DwlCV1 t := by
   have hself : expenditure (fn29Utility fn29α fn29β) (fn29p1 t)
@@ -392,7 +392,9 @@ theorem fn29_dwl_cv1_eq {t : ℝ} (ht : 0 ≤ t) :
     equation_3_E_1_left (representsOn_utilityPref _ _)
       (fn29Utility_continuousOn fn29α_pos.le fn29α_lt.le)
       (fn29Utility_lns fn29α_pos fn29α_lt fn29β_pos) (fn29p1_pos ht) fn29w_pos.le
-  rw [compensatingVariation, hself, fn29_exp_p1_u0 ht, fn29_hicks1_zero ht, fn29DwlCV1, fn29w]
+  rw [compensatingVariation, hself, fn29_exp_p1_u0 ht,
+    fn29_hicksianOf_eq fn29α_pos fn29α_lt fn29β_pos (fn29p1_pos ht),
+    fn29_hicks1_zero ht, fn29DwlCV1, fn29w]
   ring
 
 /-- Area variation along tax 1's price path: `AV = -19/40 log(1 + t)`. -/
@@ -497,8 +499,8 @@ theorem fn29_hicks2_one {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
 /-- Equation (3.I.6) for tax 2: `-CV(p⁰, p², w) - s h₂(p², u⁰) = fn29DwlCV2 s`. -/
 theorem fn29_dwl_cv2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     -compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p2 (fn29τ2 T)) fn29w -
-      fn29τ2 T * fn29Hicks fn29α fn29β (fn29p2 (fn29τ2 T))
-        (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1 =
+      fn29τ2 T * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β)
+        (fn29p2 (fn29τ2 T)) (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1 =
       fn29DwlCV2 (fn29τ2 T) := by
   have hτ := fn29τ2_pos hT hT'
   have hτ1 : 1 + fn29τ2 T ≠ 0 := by linarith
@@ -507,8 +509,9 @@ theorem fn29_dwl_cv2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     equation_3_E_1_left (representsOn_utilityPref _ _)
       (fn29Utility_continuousOn fn29α_pos.le fn29α_lt.le)
       (fn29Utility_lns fn29α_pos fn29α_lt fn29β_pos) (fn29p2_pos hτ.le) fn29w_pos.le
-  rw [compensatingVariation, hself, fn29_exp_p2_u0 hT hT', fn29_hicks2_one hT hT', fn29DwlCV2,
-    fn29w]
+  rw [compensatingVariation, hself, fn29_exp_p2_u0 hT hT',
+    fn29_hicksianOf_eq fn29α_pos fn29α_lt fn29β_pos (fn29p2_pos hτ.le),
+    fn29_hicks2_one hT hT', fn29DwlCV2, fn29w]
   field_simp
   ring
 
@@ -1032,18 +1035,19 @@ theorem footnote_3_I_29_ev :
   exact hAV T ⟨hT0, hTδ₂⟩
 
 /-- **Footnote 29** (MWG, p. 90), measure (3.I.6). The same strict reversal holds for the
-deadweight loss measured at the pretax utility `u⁰`: `-CV - τ h_l(p^l, u⁰)`. -/
+deadweight loss measured at the pretax utility `u⁰`: `-CV - τ h_l(p^l, u⁰)`, with `h` given by
+the project's `hicksianOf`. -/
 theorem footnote_3_I_29_cv :
     ∃ δ > 0, ∀ T ∈ Set.Ioo 0 δ,
       0 < fn29τ1 T ∧ 0 < fn29τ2 T ∧
       fn29τ1 T * fn29Demand fn29α fn29β (fn29p1 (fn29τ1 T)) fn29w 0 = T ∧
       fn29τ2 T * fn29Demand fn29α fn29β (fn29p2 (fn29τ2 T)) fn29w 1 = T ∧
       (-compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p1 (fn29τ1 T)) fn29w -
-          fn29τ1 T * fn29Hicks fn29α fn29β (fn29p1 (fn29τ1 T))
-            (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 0 <
+          fn29τ1 T * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β)
+            (fn29p1 (fn29τ1 T)) (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 0 <
         -compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p2 (fn29τ2 T)) fn29w -
-          fn29τ2 T * fn29Hicks fn29α fn29β (fn29p2 (fn29τ2 T))
-            (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1) ∧
+          fn29τ2 T * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β)
+            (fn29p2 (fn29τ2 T)) (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1) ∧
       (-areaVariation (fn29Demand fn29α fn29β) fn29p0 1 1 (1 + fn29τ2 T) fn29w -
           fn29τ2 T * fn29Demand fn29α fn29β (fn29p2 (fn29τ2 T)) fn29w 1 <
         -areaVariation (fn29Demand fn29α fn29β) fn29p0 0 1 (1 + fn29τ1 T) fn29w -
@@ -1076,11 +1080,11 @@ theorem footnote_3_I_29_cv :
   have hrev1 := fn29_revenue1 hT0 hT8
   have hrev2 := fn29_revenue2 hT0 hT8
   have hdcv : -compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p1 (fn29τ1 T)) fn29w -
-      fn29τ1 T * fn29Hicks fn29α fn29β (fn29p1 (fn29τ1 T))
-        (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 0 <
+      fn29τ1 T * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β)
+        (fn29p1 (fn29τ1 T)) (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 0 <
       -compensatingVariation (fn29Utility fn29α fn29β) fn29p0 (fn29p2 (fn29τ2 T)) fn29w -
-      fn29τ2 T * fn29Hicks fn29α fn29β (fn29p2 (fn29τ2 T))
-        (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1 := by
+      fn29τ2 T * hicksianOf (fn29Utility fn29α fn29β) (fn29Demand fn29α fn29β)
+        (fn29p2 (fn29τ2 T)) (indirectUtility (fn29Utility fn29α fn29β) fn29p0 fn29w) 1 := by
     rw [fn29_dwl_cv1_eq hτ1.le, fn29_dwl_cv2_eq hT0 hT8, fn29DwlCV1T_eq hT0 hT8,
       fn29DwlCV2T_eq hT0 hT8]
     exact hCV T ⟨hT0, hTδ₁⟩

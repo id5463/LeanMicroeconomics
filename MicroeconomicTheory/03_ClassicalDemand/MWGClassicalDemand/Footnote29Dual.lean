@@ -332,6 +332,13 @@ theorem fn29_expenditure_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
     exact proposition_3_D_2_ii (representsOn_utilityPref _ _)
       (fn29Utility_lns hα0 hα1 hβ) hxU
 
+/-- Bridge to the project's Hicksian demand induced by a Walrasian demand selection (3.E.4):
+`hicksianOf (fn29Utility α β) (fn29Demand α β) p ub = fn29Hicks α β p ub`. -/
+theorem fn29_hicksianOf_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
+    {p : Fin 3 → ℝ} (hp : StrictlyPositive p) (ub : ℝ) :
+    hicksianOf (fn29Utility α β) (fn29Demand α β) p ub = fn29Hicks α β p ub := by
+  rw [hicksianOf, fn29_expenditure_eq hα0 hα1 hβ hp ub, fn29Hicks]
+
 /-- The EMP constraint set is convex on `ℝ³_+`. -/
 theorem fn29_convex_empConstraintSet {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     (ub : ℝ) : Convex ℝ (empConstraintSet (fn29Utility α β) ub) :=
@@ -359,6 +366,15 @@ theorem fn29_shephard_line {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 
   have hcomp := hdiff.comp_hasDerivAt t (priceLine_hasDerivAt pb l t)
   rw [dualityDotCLM_apply, dotProduct_single, mul_one] at hcomp
   exact hcomp
+
+/-- Shephard's lemma along a price line stated with the project's `hicksianOf`. -/
+theorem fn29_shephard_line_hicksianOf {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
+    {pb : Fin 3 → ℝ} (hpb : StrictlyPositive pb) (l : Fin 3) {ub : ℝ} (hub : 0 < ub)
+    {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s => expenditure (fn29Utility α β) (priceLine pb l s) ub)
+      (hicksianOf (fn29Utility α β) (fn29Demand α β) (priceLine pb l t) ub l) t := by
+  rw [fn29_hicksianOf_eq hα0 hα1 hβ (priceLine_pos hpb l ht) ub]
+  exact fn29_shephard_line hα0 hα1 hβ hpb l hub ht
 
 /-- At the critical wealth, the two branches of the demand coincide. -/
 theorem fn29Demand_corner_eq_interior {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
