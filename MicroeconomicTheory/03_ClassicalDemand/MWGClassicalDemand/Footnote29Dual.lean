@@ -80,7 +80,8 @@ theorem fn29IndirectInterior_critWealth {α β : ℝ} (_hα0 : 0 < α) (hα1 : �
   have hW : fn29FullIncome β p (fn29CritWealth α β p) =
       2 * β ^ 2 * p 2 ^ 2 / ((1 - α) * p 1) := by
     unfold fn29FullIncome fn29CritWealth
-    field_simp [h1.ne', hp1.ne'] <;> ring
+    field_simp [h1.ne', hp1.ne']
+    ring
   rw [hW, fn29CritUtil]
   exact mul_comm _ _
 
@@ -102,7 +103,7 @@ theorem fn29ExpCorner_rpow {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 
     positivity
   rw [← Real.rpow_mul hbase.le]
   have hexp : 2 / (1 + α) * ((1 + α) / 2) = 1 := by
-    field_simp [h2.ne'] <;> ring
+    field_simp [h2.ne']
   rw [hexp, Real.rpow_one]
 
 /-- For `0 < ub ≤ ū*(p)`, the expenditure lies in the corner regime `0 < e ≤ w*(p)`. -/
@@ -145,7 +146,7 @@ theorem fn29Exp_corner_spec {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
         rw [fn29ExpCorner_rpow hα0 hα1 hβ hp hub]
         exact hAle)
   · rw [fn29IndirectCorner, fn29ExpCorner_rpow hα0 hα1 hβ hp hub]
-    field_simp [hKc.ne', hD.ne'] <;> ring
+    field_simp [hKc.ne', hD.ne']
 
 /-- The corner indirect utility is strictly increasing in wealth on `[0, ∞)`. -/
 theorem fn29IndirectCorner_strictMono {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -205,7 +206,8 @@ theorem fn29Exp_interior_spec {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
       linarith
     · have hC := fn29Const_pos hα0 hα1 hp
       unfold fn29FullIncome
-      field_simp [hC.ne'] <;> ring
+      field_simp [hC.ne']
+      ring
 
 /-- Global strict monotonicity of the closed-form indirect utility on `[0, ∞)`. -/
 theorem fn29Indirect_strictMonoOn {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -462,7 +464,8 @@ theorem fn29Indirect_hasDerivAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1 :
     have hW : fn29FullIncome β p (fn29CritWealth α β p) =
         2 * β ^ 2 * p 2 ^ 2 / ((1 - α) * p 1) := by
       unfold fn29FullIncome fn29CritWealth
-      field_simp [h1.ne', hp1.ne'] <;> ring
+      field_simp [h1.ne', hp1.ne']
+    ring
     rw [hW, fn29CritWealth]
     field_simp [h1.ne', h2.ne', hp1.ne', hp2.ne']
   have hdeq : (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) /

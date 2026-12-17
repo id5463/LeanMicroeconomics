@@ -106,7 +106,7 @@ theorem fn29Demand_mem_budgetSet {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
 
 /-- For `w > 0`, the demanded bundle has `x₀ > 0`, `x₁ > 0` and `x̃ = x₂ + 2β√x₁ > 0`. -/
 theorem fn29Demand_pos_parts {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
-    {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (_hw : 0 < w) :
+    {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (hw : 0 < w) :
     0 < fn29Demand α β p w 0 ∧ 0 < fn29Demand α β p w 1 ∧
       0 < fn29Demand α β p w 2 + 2 * β * Real.sqrt (fn29Demand α β p w 1) := by
   have h1 : 0 < 1 - α := by linarith
@@ -263,6 +263,7 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
                 Real.sqrt (fn29Demand α β p w 1)) *
               (y 1 - fn29Demand α β p w 1) := by
         field_simp [hxg.ne', hsx.ne']
+        ring
       exact hsum.trans_eq hmd
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
