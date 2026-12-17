@@ -43,3 +43,8 @@ jobs:
         run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.LastWelfare MWGClassicalDemand.ODEParameter MWGClassicalDemand.FrobeniusDependence MWGClassicalDemand.FrobeniusTheorem
       - name: Run the complete chapter audit
         run: python scripts/verify.py
+      - name: Archive verification record
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapter3-verification
+          path: MicroeconomicTheory/03_ClassicalDemand/verification/verification.json
