@@ -39,5 +39,7 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
-      - name: Compile current proof modules
-        run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.LastWelfare MWGClassicalDemand.ODEParameter MWGClassicalDemand.FrobeniusDependence MWGClassicalDemand.FrobeniusTheorem MWGClassicalDemand.Footnote29
+      - name: Compile verified proof modules
+        run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.LastWelfare MWGClassicalDemand.ODEParameter MWGClassicalDemand.FrobeniusDependence MWGClassicalDemand.FrobeniusTheorem
+      - name: Run the complete chapter audit
+        run: python scripts/verify.py
