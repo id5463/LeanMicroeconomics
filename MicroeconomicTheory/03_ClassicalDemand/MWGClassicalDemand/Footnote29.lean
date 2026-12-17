@@ -264,7 +264,7 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
         (1 - 2 * T + Real.sqrt (1 - 4 * T)) / (1 + Real.sqrt (1 - 4 * T)) := by
       rw [hstep]
       field_simp [hnum, hden.ne']
-      exact hsquare
+      simpa only [mul_comm T 2] using hsquare
     calc
       fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 =
           (2 * T / (1 - 2 * T + Real.sqrt (1 - 4 * T))) *
