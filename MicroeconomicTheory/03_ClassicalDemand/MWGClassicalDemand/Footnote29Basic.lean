@@ -65,8 +65,9 @@ theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
         (fn29Demand α β p w) hxS y hyS (Ne.symm hne) (1 / 2 : ℝ)
         (by norm_num) (by norm_num) (fn29Utility α β (fn29Demand α β p w))
         le_rfl heq.ge
-      have hmidB : (1 / 2 : ℝ) • fn29Demand α β p w + (1 - 1 / 2) • y ∈ budgetSet p w :=
-        convex_budgetSet (a := (1 / 2 : ℝ)) (b := 1 - 1 / 2) p w hxB hy
+      have hmidB : (1 / 2 : ℝ) • fn29Demand α β p w +
+          (1 - 1 / 2 : ℝ) • y ∈ budgetSet p w :=
+        convex_budgetSet (a := (1 / 2 : ℝ)) (b := (1 - 1 / 2 : ℝ)) p w hxB hy
           (by norm_num) (by norm_num) (by norm_num)
       have hle := hmax _ hmidB
       linarith
