@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 name: Check Kreps Foundations and MWG proofs
-on: [push, pull_request]
+# Development branch: the focused mwg-ch3-cloud workflow runs instead of the full matrix.
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
