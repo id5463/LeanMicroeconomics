@@ -39,5 +39,5 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
-      - name: Compile Footnote 29 modules
-        run: lake build MWGClassicalDemand.Footnote29
+      - name: Full verification and axiom audit
+        run: python scripts/verify.py
