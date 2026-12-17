@@ -528,7 +528,17 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             exact le_of_mul_le_mul_left (by simpa using hWdiff) hW
           have hsum' : Real.log (fn29Utility α β y) -
               Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
-            simpa only [fn29Demand_interior hα0 hα1 hβ hp hw'] using hsum
+            have hxvec :
+                ![α * fn29FullIncome β p w / p 0, β ^ 2 * p 2 ^ 2 / p 1 ^ 2,
+                    (fn29FullIncome β p w * p 1 * (1 - α) - β ^ 2 * p 2 ^ 2 * 2) /
+                      (p 2 * p 1)] =
+                  ![α * fn29FullIncome β p w / p 0, β ^ 2 * p 2 ^ 2 / p 1 ^ 2,
+                    (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1] := by
+              funext i
+              fin_cases i <;> simp <;> field_simp [hp1.ne', hp2.ne'] <;> ring
+            have hsumExpanded := hsum
+            rw [hxvec] at hsumExpanded
+            simpa only [fn29Demand_interior hα0 hα1 hβ hp hw'] using hsumExpanded
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
   · -- Zero wealth: the budget set is `{0}`.
     subst w
