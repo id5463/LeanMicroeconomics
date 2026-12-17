@@ -11,9 +11,10 @@ namespace MWG.ClassicalDemand
 
 open MWG.ConsumerChoice Kreps.PreferenceProperties Filter Topology Asymptotics
 
+set_option maxHeartbeats 800000
+
 /-- Global uniqueness of the Walrasian demand: `x(p, w) = {fn29Demand p w}` for `p ≫ 0`,
 `w ≥ 0`. -/
-set_option maxHeartbeats 800000 in
 theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (hw : 0 ≤ w) :
     walrasianDemand (fn29Utility α β) p w = {fn29Demand α β p w} := by

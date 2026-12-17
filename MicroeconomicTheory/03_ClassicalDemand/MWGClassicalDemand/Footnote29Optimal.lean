@@ -11,6 +11,8 @@ namespace MWG.ClassicalDemand
 
 open MWG.ConsumerChoice Kreps.PreferenceProperties Filter Topology Asymptotics
 
+set_option maxHeartbeats 800000
+
 theorem fn29_dotProduct (p x : Fin 3 → ℝ) :
     p ⬝ᵥ x = p 0 * x 0 + p 1 * x 1 + p 2 * x 2 := by
   simp [dotProduct, Fin.sum_univ_three]
@@ -227,7 +229,26 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
   have hmul0 := mul_le_mul_of_nonneg_left h0 hα0.le
   have hmulg := mul_le_mul_of_nonneg_left (hg.trans hstep) h1.le
   rw [← mul_div_assoc] at hmulg
-  nlinarith [hmul0, hmulg, eg]
+  have hsum := add_le_add hmul0 hmulg
+  calc
+    α * Real.log (y 0) + (1 - α) * Real.log (y 2 + 2 * β * Real.sqrt (y 1)) -
+        (α * Real.log (fn29Demand α β p w 0) +
+          (1 - α) * Real.log (fn29Demand α β p w 2 +
+            2 * β * Real.sqrt (fn29Demand α β p w 1))) =
+        α * (Real.log (y 0) - Real.log (fn29Demand α β p w 0)) +
+          (1 - α) * (Real.log (y 2 + 2 * β * Real.sqrt (y 1)) -
+            Real.log (fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1))) := by ring
+    _ ≤ α * (y 0 / fn29Demand α β p w 0 - 1) +
+          (1 - α) / (fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1)) *
+            (y 2 - fn29Demand α β p w 2) +
+          (1 - α) * β / ((fn29Demand α β p w 2 +
+              2 * β * Real.sqrt (fn29Demand α β p w 1)) *
+              Real.sqrt (fn29Demand α β p w 1)) *
+            (y 1 - fn29Demand α β p w 1) := by
+      rw [← eg]
+      exact hsum
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
 inequality is at most `(1+α)p₂/(2w)`. -/
@@ -265,7 +286,6 @@ theorem fn29_corner_coeff_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
   linarith
 
 /-- Global optimality of `fn29Demand` in the UMP. -/
-set_option maxHeartbeats 800000 in
 theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {w : ℝ} (hw : 0 ≤ w)
     {y : Fin 3 → ℝ} (hy : y ∈ budgetSet p w) :
@@ -325,12 +345,14 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             mul_le_mul_of_nonneg_right hc2 hy2nn
           have hsum : Real.log (fn29Utility α β y) -
               Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
-            have h1' := mul_le_mul_of_nonneg_right hc0.le (show (0 : ℝ) ≤ 2 * w by positivity)
-            have h2' := mul_le_mul_of_nonneg_right hc1.le (show (0 : ℝ) ≤ 2 * w by positivity)
-            have h3' := mul_le_mul_of_nonneg_right hc2' (show (0 : ℝ) ≤ 2 * w by positivity)
-            have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ 2 * w by positivity)
-            field_simp [hs0.ne', hw0.ne', hα0.ne', h1.ne', h2.ne', hβ.ne'] at h1' h2' h3' ht'
-            nlinarith [h1', h2', h3', ht', hpy, hw0]
+            have ht' := htan
+            rw [hc0, hc1] at ht'
+            have hbudget := mul_le_mul_of_nonneg_left hpy
+              (show 0 ≤ (1 + α) / (2 * w) by positivity)
+            have hbound : (1 + α) / (2 * w) * w = (1 + α) / 2 := by
+              field_simp [hw0.ne']
+              ring
+            nlinarith [ht', hc2', hbudget, hbound]
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
         · -- Interior regime: all three coefficients equal `p_l / W`.
           have hw' : fn29CritWealth α β p ≤ w := le_of_not_ge hc
@@ -361,19 +383,23 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
             field_simp [h1.ne', hβ.ne', hWne, hp1.ne', hp2.ne'] <;> ring_nf
           have hc2 : (1 - α) / ((1 - α) * fn29FullIncome β p w / p 2) *
               (y 2 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
-              p 2 / fn29FullIncome β p w * y 2 -
-                p 2 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) / fn29FullIncome β p w := by
+              p 2 / fn29FullIncome β p w * y 2 - (1 - α) +
+                2 * β ^ 2 * p 2 ^ 2 / (p 1 * fn29FullIncome β p w) := by
             field_simp [h1.ne', hWne, hp1.ne', hp2.ne'] <;> ring
           have hsum : Real.log (fn29Utility α β y) -
               Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
-            have hWw : p 0 * (α * fn29FullIncome β p w / p 0) +
-                p 1 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) +
-                p 2 * ((1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1) = w := by
+            have ht' := htan
+            rw [hc0, hc1, hc2] at ht'
+            have htW := mul_le_mul_of_nonneg_right ht' hW.le
+            field_simp [hWne] at htW
+            have hkey : fn29FullIncome β p w = w + β ^ 2 * p 2 ^ 2 / p 1 := by
               unfold fn29FullIncome
-              field_simp [hp0.ne', hp1.ne', hp2.ne'] <;> ring
-            have ht' := mul_le_mul_of_nonneg_right htan hW.le
-            field_simp [hα0.ne', h1.ne', hβ.ne', hWne, hp0.ne', hp1.ne', hp2.ne'] at hc0 hc1 hc2 ht'
-            nlinarith [hc0, hc1, hc2, ht', hpy, hw0]
+              ring
+            have hWdiff : fn29FullIncome β p w *
+                (Real.log (fn29Utility α β y) -
+                  Real.log (fn29Utility α β (fn29Demand α β p w))) ≤ 0 := by
+              nlinarith [htW, hpy, hkey]
+            exact le_of_mul_le_mul_left (by simpa using hWdiff) hW
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
   · -- Zero wealth: the budget set is `{0}`.
     subst w
