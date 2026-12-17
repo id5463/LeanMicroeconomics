@@ -152,7 +152,7 @@
     "MWGClassicalDemand/EconIntegrability.lean": 7,
     "MWGClassicalDemand/EconGivenExpenditure.lean": 5,
     "MWGClassicalDemand/EconBoundary.lean": 4,
-    "MWGClassicalDemand/EconWelfare.lean": 7,
+    "MWGClassicalDemand/EconWelfare.lean": 10,
     "MWGClassicalDemand/EconRevealed.lean": 10,
     "MWGClassicalDemand/LastRevealed.lean": 12,
     "MWGClassicalDemand/LastWelfare.lean": 23,

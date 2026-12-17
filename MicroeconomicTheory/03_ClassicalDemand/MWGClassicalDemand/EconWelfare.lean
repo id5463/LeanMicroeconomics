@@ -25,7 +25,9 @@ MWG, Section 3.I, pp. 89-91, footnote 28.
   `h̃` of the Hicksian demand is a second-order expansion of the expenditure function:
   `e(p¹, u⁰) - e(p⁰, u⁰) - [h_l (s - p⁰_l) + ½ ∂h_l/∂p_l (s - p⁰_l)²] = o((s - p⁰_l)²)`
   (`equation_3_I_9_second_order`), from a general second-order Taylor lemma
-  (`econ_second_order_taylor`).
+  (`econ_second_order_taylor`). The corresponding deadweight losses have the same nonzero
+  second-order leading term, so the relative error of the `h̃` approximation tends to zero
+  (`equation_3_I_9_dwl_relative_error`).
 -/
 
 namespace MWG.ClassicalDemand
