@@ -375,7 +375,10 @@ theorem equation_3_I_9_dwl_relative_error {u : (Fin L → ℝ) → ℝ}
   have hE' : (fun s => expenditure u (priceLine p₀ l s) ub - expenditure u p₀ ub -
       hicksianOf u xs p₀ ub l * (s - p₀ l) - σ / 2 * (s - p₀ l) ^ 2) =o[𝓝 (p₀ l)]
       fun s => (s - p₀ l) ^ 2 := hE.congr_left fun s => by ring
-  have hF := econ_dwl_second_order hE' hσ
+  have hF := econ_dwl_second_order
+    (E := fun s => expenditure u (priceLine p₀ l s) ub)
+    (H := fun s => hicksianOf u xs (priceLine p₀ l s) ub l)
+    (by simpa only [hself] using hE') hσ
   have hG : (fun s =>
       (hicksianOf u xs p₀ ub l * (s - p₀ l) + σ / 2 * (s - p₀ l) ^ 2 -
         (s - p₀ l) * (hicksianOf u xs p₀ ub l + σ * (s - p₀ l))) -
