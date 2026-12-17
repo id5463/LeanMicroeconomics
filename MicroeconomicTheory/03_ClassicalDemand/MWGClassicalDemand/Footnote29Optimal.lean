@@ -359,18 +359,23 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
           have hc2' : (1 - α) / (2 * β * s) * y 2 ≤ (1 + α) * p 2 / (2 * w) * y 2 :=
             mul_le_mul_of_nonneg_right hc2 hy2nn
           have hsum : Real.log (fn29Utility α β y) -
-              Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
+              Real.log (fn29Utility α β
+                ![2 * α * w / ((1 + α) * p 0),
+                  (1 - α) * w / ((1 + α) * p 1), 0]) ≤ 0 := by
             have hbudget := mul_le_mul_of_nonneg_left hpy
               (show 0 ≤ (1 + α) / (2 * w) by positivity)
             have hbound : (1 + α) / (2 * w) * w = (1 + α) / 2 := by
               field_simp [hw0.ne']
             have hstep1 : Real.log (fn29Utility α β y) -
-                Real.log (fn29Utility α β (fn29Demand α β p w)) ≤
+                Real.log (fn29Utility α β
+                  ![2 * α * w / ((1 + α) * p 0),
+                    (1 - α) * w / ((1 + α) * p 1), 0]) ≤
                 α / (2 * α * w / ((1 + α) * p 0)) *
                     (y 0 - 2 * α * w / ((1 + α) * p 0)) +
                   (1 - α) / (2 * β * s) * y 2 +
                   (1 - α) * β / (2 * β * s * s) *
-                    (y 1 - (1 - α) * w / ((1 + α) * p 1)) := htan
+                    (y 1 - (1 - α) * w / ((1 + α) * p 1)) := by
+              simpa only [zero_add, sub_zero] using htan
             have hstep2 : α / (2 * α * w / ((1 + α) * p 0)) *
                     (y 0 - 2 * α * w / ((1 + α) * p 0)) +
                   (1 - α) / (2 * β * s) * y 2 +
@@ -386,7 +391,7 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
                 ((1 + α) * p 0 / (2 * w) * y 0 - α) +
                   (1 + α) * p 2 / (2 * w) * y 2 +
                   ((1 + α) * p 1 / (2 * w) * y 1 - (1 - α) / 2) := by
-              exact add_le_add_right (add_le_add_left hc2' _) _
+              linarith only [hc2']
             have hstep4 : ((1 + α) * p 0 / (2 * w) * y 0 - α) +
                   (1 + α) * p 2 / (2 * w) * y 2 +
                   ((1 + α) * p 1 / (2 * w) * y 1 - (1 - α) / 2) =
@@ -397,11 +402,16 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
               linarith [hbudget, hbound]
             calc
               Real.log (fn29Utility α β y) -
-                  Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ _ := hstep1
+                  Real.log (fn29Utility α β
+                    ![2 * α * w / ((1 + α) * p 0),
+                      (1 - α) * w / ((1 + α) * p 1), 0]) ≤ _ := hstep1
               _ = _ := hstep2
               _ ≤ _ := hstep3
               _ = _ := hstep4
               _ ≤ 0 := hzerole
+          have hsum' : Real.log (fn29Utility α β y) -
+              Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
+            simpa only [fn29Demand_corner hc] using hsum
           exact (Real.log_le_log_iff hty ht0).mp (by linarith)
         · -- Interior regime: all three coefficients equal `p_l / W`.
           have hw' : fn29CritWealth α β p ≤ w := le_of_not_ge hc
@@ -461,7 +471,24 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
                     p 1 * (p 0 * y 0 + p 1 * y 1 + p 2 * y 2) +
                       β ^ 2 * p 2 ^ 2 - p 1 * fn29FullIncome β p w := by ring
                 rw [hR] at htW
-                nlinarith [htW, hpy1, hkeyp]
+                have hWpLe : fn29FullIncome β p w * p 1 *
+                    (Real.log (fn29Utility α β y) -
+                      Real.log (fn29Utility α β (fn29Demand α β p w))) ≤
+                    p 1 * (p 0 * y 0 + p 1 * y 1 + p 2 * y 2) +
+                      β ^ 2 * p 2 ^ 2 - p 1 * fn29FullIncome β p w := htW
+                calc
+                  fn29FullIncome β p w * p 1 *
+                      (Real.log (fn29Utility α β y) -
+                        Real.log (fn29Utility α β (fn29Demand α β p w))) ≤
+                      p 1 * (p 0 * y 0 + p 1 * y 1 + p 2 * y 2) +
+                        β ^ 2 * p 2 ^ 2 - p 1 * fn29FullIncome β p w := hWpLe
+                  _ ≤ p 1 * w + β ^ 2 * p 2 ^ 2 - p 1 * fn29FullIncome β p w := by
+                    linarith [hpy1]
+                  _ = 0 := by
+                    have hwp : p 1 * fn29FullIncome β p w =
+                        fn29FullIncome β p w * p 1 := by ring
+                    rw [hwp, hkeyp]
+                    ring
               have hre : p 1 * (fn29FullIncome β p w *
                   (Real.log (fn29Utility α β y) -
                     Real.log (fn29Utility α β (fn29Demand α β p w)))) =
