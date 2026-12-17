@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: KrepsFoundations contributors
 -/
 import MWGClassicalDemand.Footnote29Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! Global duality and expenditure formulas for the Footnote 29 example. -/
 
@@ -241,14 +242,23 @@ theorem fn29Indirect_exp {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 
     exact ⟨hpos, by rw [fn29Indirect, ite_eq_left hle, heq]⟩
   · obtain ⟨hge, heq⟩ := fn29Exp_interior_spec hα0 hα1 hβ hp hub (le_of_not_ge hc)
     have hw := fn29CritWealth_pos hα0 hα1 hβ hp
-    exact ⟨lt_of_lt_of_le hw hge, by rw [fn29Indirect, ite_eq_right (not_le.mpr hge), heq]⟩
+    have hcrit : fn29Indirect α β p (fn29CritWealth α β p) = fn29CritUtil α β p := by
+      rw [fn29Indirect, ite_eq_left le_rfl, fn29IndirectCorner_critWealth hα0 hα1 hβ hp]
+    have hne : fn29Exp α β p ub ≠ fn29CritWealth α β p := by
+      intro hEq
+      rw [hEq, hcrit] at heq
+      exact hc (le_of_eq heq.symm)
+    have hstrict : fn29CritWealth α β p < fn29Exp α β p ub :=
+      lt_of_le_of_ne hge (Ne.symm hne)
+    exact ⟨lt_of_lt_of_le hw hge,
+      by rw [fn29Indirect, ite_eq_right (not_le.mpr hstrict), heq]⟩
 
 /-- Global single-valuedness of the Hicksian demand for `p ≫ 0`, `ub > 0`. -/
 theorem fn29_hicksianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {ub : ℝ} (hub : 0 < ub) :
     hicksianDemand (fn29Utility α β) p ub = {fn29Hicks α β p ub} := by
   have hu0 : fn29Utility α β 0 = 0 := by
-    rw [fn29Utility, Real.zero_rpow hα0.ne', zero_mul]
+    simp [fn29Utility, Real.zero_rpow hα0.ne']
   obtain ⟨hW0, hWv⟩ := fn29Indirect_exp hα0 hα1 hβ hp hub
   have hxU : fn29Demand α β p (fn29Exp α β p ub) ∈
       walrasianDemand (fn29Utility α β) p (fn29Exp α β p ub) := by
@@ -258,9 +268,9 @@ theorem fn29_hicksianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h�
     rw [fn29Utility_demand_eq_indirect hα0 hα1 hβ hp hW0.le, hWv]
   have hxE : fn29Hicks α β p ub ∈ hicksianDemand (fn29Utility α β) p ub := by
     unfold fn29Hicks
-    rw [← hxval]
-    exact (proposition_3_E_1_i (representsOn_utilityPref _ _)
+    have hxdem := (proposition_3_E_1_i (representsOn_utilityPref _ _)
       (fn29Utility_lns hα0 hα1 hβ) hxU).1
+    simpa only [hxval] using hxdem
   ext y
   rw [Set.mem_singleton_iff]
   constructor
@@ -294,7 +304,7 @@ theorem fn29_expenditure_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
     {p : Fin 3 → ℝ} (hp : StrictlyPositive p) {ub : ℝ} :
     expenditure (fn29Utility α β) p ub = fn29Exp α β p ub := by
   have hu0 : fn29Utility α β 0 = 0 := by
-    rw [fn29Utility, Real.zero_rpow hα0.ne', zero_mul]
+    simp [fn29Utility, Real.zero_rpow hα0.ne']
   by_cases hub : ub ≤ 0
   · have hz : p ⬝ᵥ (0 : Fin 3 → ℝ) = 0 := by
       rw [fn29_dotProduct]
@@ -357,7 +367,7 @@ theorem fn29_shephard_line {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 
   have hdiff := (duality_differentiable_of_unique
     (isClosed_empConstraintSet (fn29Utility_continuousOn hα0.le hα1.le) ub)
     (fn29_convex_empConstraintSet hα0 hα1 hβ ub) hx huniq).2
-  have hcomp := hdiff.comp_hasDerivAt (priceLine_hasDerivAt pb l t)
+  have hcomp := hdiff.comp_hasDerivAt (x := t) (priceLine_hasDerivAt pb l t)
   rw [dualityDotCLM_apply, dotProduct_single, mul_one] at hcomp
   exact hcomp
 
@@ -411,7 +421,8 @@ theorem fn29Indirect_continuousAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1
     rw [heq] at hc
     refine hc.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with w hwm
-    rw [fn29Indirect, ite_eq_left hwm]
+    have hwle : w ≤ fn29CritWealth α β p := hwm
+    rw [fn29Indirect, ite_eq_left hwle]
   have h2 : Tendsto (fn29Indirect α β p) (𝓝[>] (fn29CritWealth α β p))
       (𝓝 (fn29CritUtil α β p)) := by
     have hc : Tendsto (fun w => fn29Const α p * fn29FullIncome β p w)
@@ -472,7 +483,7 @@ theorem fn29Indirect_hasDerivAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1 :
     rw [hstep, hstep2, hratio]
     field_simp <;> ring
   have hleft : HasDerivAt (fn29IndirectCorner α β p) (fn29Const α p) (fn29CritWealth α β p) := by
-    have hderiv := ((hasDerivAt_rpow_const (x := fn29CritWealth α β p) (p := (1 + α) / 2)
+    have hderiv := ((Real.hasDerivAt_rpow_const (x := fn29CritWealth α β p) (p := (1 + α) / 2)
       (Or.inl hw.ne')).const_mul (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) /
         (1 + α) ^ ((1 + α) / 2))).div_const (p 0 ^ α * p 1 ^ ((1 - α) / 2))
     have hfun : fn29IndirectCorner α β p =
