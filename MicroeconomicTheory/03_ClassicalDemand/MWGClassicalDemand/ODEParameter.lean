@@ -53,6 +53,7 @@ theorem uniform_taylor_on_compact_convex {V W : Type*}
   simp only [hφ] at key
   rw [map_sub]
   convert key using 2
+  abel
 
 /-- Differentiable dependence of an ODE endpoint on a parameter, given a solution of the
 variational equation along the base trajectory. -/
@@ -88,7 +89,8 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
   have hq₁ : q₁ ∈ Metric.closedBall q₁ 1 := Metric.mem_closedBall_self zero_le_one
   set C := Real.exp (M * (b - a)) - 1 with hC
   have hC0 : 0 ≤ C := by
-    have := Real.add_one_le_exp (M * (b - a))
+    have hexp := Real.add_one_le_exp (M * (b - a))
+    have hnon : 0 ≤ M * (b - a) := mul_nonneg hMpos.le (sub_nonneg.mpr hab)
     rw [hC]
     linarith
   have hlipdep : ∀ q ∈ Metric.closedBall q₁ 1, ∀ s ∈ Set.Icc a b,
@@ -162,6 +164,7 @@ theorem hasFDerivAt_endpoint_of_parametric_ode {E F : Type*}
         simp only [hx, hy, he, Prod.mk_sub_mk, Prod.mk_add_mk, sub_self, add_zero,
           add_sub_cancel_left]
         congr 2
+        abel
       have hsplit : G y - G x - fderiv ℝ G x (0, k, D s k) =
           (G y - G x - fderiv ℝ G x (y - x)) + fderiv ℝ G x (0, 0, e) := by
         rw [hba, map_add]
