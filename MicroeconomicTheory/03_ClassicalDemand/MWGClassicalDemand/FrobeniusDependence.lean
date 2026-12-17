@@ -34,9 +34,8 @@ theorem frob_hasFDerivAt_endpoint {E : Type*} [NormedAddCommGroup E] [NormedSpac
     {D : ℝ → E →L[ℝ] ℝ} (hD0 : D 0 = 0)
     (hD : ∀ k, ∀ s ∈ Set.Icc (0 : ℝ) 1,
       HasDerivAt (fun t => D t k) (fderiv ℝ G (s, q₁, Y q₁ s) (0, k, D s k)) s) :
-    HasFDerivAt (fun q => Y q 1) (D 1) q₁ := by
-  apply hasFDerivAt_endpoint_of_parametric_ode hG zero_le_one hY hY0 ?_ hD0 hD
-  intro q hq s hs
-  simpa only [Real.norm_eq_abs] using hB q hq s hs
+    HasFDerivAt (fun q => Y q 1) (D 1) q₁ :=
+  hasFDerivAt_endpoint_of_parametric_ode hG zero_le_one hY hY0
+    (fun q hq s hs => by simpa only [Real.norm_eq_abs] using hB q hq s hs) hD0 hD
 
 end MWG.ClassicalDemand
