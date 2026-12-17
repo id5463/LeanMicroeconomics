@@ -41,3 +41,9 @@ jobs:
           exit 1
       - name: Full verification and axiom audit
         run: python scripts/verify.py
+      - name: Upload verification record
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.1
+        with:
+          name: chapter3-verification
+          path: MicroeconomicTheory/03_ClassicalDemand/verification/
