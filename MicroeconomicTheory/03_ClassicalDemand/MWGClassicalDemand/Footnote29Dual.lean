@@ -465,7 +465,7 @@ theorem fn29Indirect_hasDerivAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1 :
         2 * β ^ 2 * p 2 ^ 2 / ((1 - α) * p 1) := by
       unfold fn29FullIncome fn29CritWealth
       field_simp [h1.ne', hp1.ne']
-    ring
+      ring
     rw [hW, fn29CritWealth]
     field_simp [h1.ne', h2.ne', hp1.ne', hp2.ne']
   have hdeq : (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) /
