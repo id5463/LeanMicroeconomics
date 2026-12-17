@@ -123,7 +123,7 @@ theorem fn29CritUtil_pos {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 
   positivity
 
 /-- The utility is nonnegative on `ℝ³_+`. -/
-theorem fn29Utility_nonneg {α β : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) (hβ : 0 ≤ β)
+theorem fn29Utility_nonneg {α β : ℝ} (_hα0 : 0 ≤ α) (_hα1 : α ≤ 1) (hβ : 0 ≤ β)
     {x : Fin 3 → ℝ} (hx : x ∈ nonnegOrthant 3) : 0 ≤ fn29Utility α β x := by
   have h0 : 0 ≤ x 0 := hx 0
   have h1 : 0 ≤ x 1 := hx 1
@@ -165,9 +165,19 @@ theorem fn29Utility_monotone {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
   have hC : (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) ≤
       (y 2 + 2 * β * Real.sqrt (y 1)) ^ (1 - α) :=
     Real.rpow_le_rpow (by positivity) hB h1.le
-  have hD : 0 < (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) :=
-    Real.rpow_pos_of_pos (by positivity) _
-  exact mul_lt_mul hA hC hD (Real.rpow_nonneg (by positivity) _)
+  have hy0' : 0 < y 0 := lt_of_le_of_lt hx0 (hxy 0)
+  have hyg : 0 < y 2 + 2 * β * Real.sqrt (y 1) := by
+    have hsy : 0 ≤ Real.sqrt (y 1) := Real.sqrt_nonneg _
+    have h2 := hxy 2
+    positivity
+  have hlt : fn29Utility α β x < fn29Utility α β y := by
+    rcases (show 0 ≤ x 2 + 2 * β * Real.sqrt (x 1) by positivity).lt_or_eq with hxg | hxg
+    · have hD : 0 < (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) :=
+        Real.rpow_pos_of_pos hxg _
+      exact mul_lt_mul hA hC hD (Real.rpow_nonneg hy0'.le _)
+    · simp only [fn29Utility, ← hxg, Real.zero_rpow h1.ne', mul_zero]
+      exact mul_pos (Real.rpow_pos_of_pos hy0' _) (Real.rpow_pos_of_pos hyg _)
+  exact ⟨hlt.le, not_le.mpr hlt⟩
 
 /-- The utility preference is locally nonsatiated on `ℝ³_+`. -/
 theorem fn29Utility_lns {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β) :
@@ -198,10 +208,16 @@ theorem fn29Utility_lns {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 <
             (x 2 + c + 2 * β * Real.sqrt (x 1 + c)) ^ (1 - α) := by
           apply Real.rpow_le_rpow (by positivity) _ h1.le
           nlinarith
-        have hC : 0 < (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) :=
-          Real.rpow_pos_of_pos (by positivity) _
+        have hnew : 0 < x 2 + c + 2 * β * Real.sqrt (x 1 + c) := by
+          have hs'' : 0 ≤ Real.sqrt (x 1 + c) := Real.sqrt_nonneg _
+          positivity
         simp only [fn29Utility, Pi.add_apply]
-        exact mul_lt_mul hA hB hC (Real.rpow_nonneg (by positivity) _)
+        rcases (show 0 ≤ x 2 + 2 * β * Real.sqrt (x 1) by positivity).lt_or_eq with hxg | hxg
+        · have hC : 0 < (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) :=
+            Real.rpow_pos_of_pos hxg _
+          exact mul_lt_mul hA hB hC (Real.rpow_nonneg (by positivity) _)
+        · rw [← hxg, Real.zero_rpow h1.ne', mul_zero]
+          exact mul_pos (Real.rpow_pos_of_pos (by linarith) _) (Real.rpow_pos_of_pos hnew _)
       · have hzero' : x 0 = 0 := hzero.symm
         simp only [fn29Utility, Pi.add_apply, hzero', zero_add, Real.zero_rpow hα0.ne', zero_mul]
         exact mul_pos (Real.rpow_pos_of_pos hc0 _) (Real.rpow_pos_of_pos (by positivity) _)
@@ -246,10 +262,13 @@ theorem fn29_sqrt_strictConcave {a b θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (ha
     Real.sqrt_nonneg (θ * a + (1 - θ) * b)]
 
 /-- Auxiliary facts for a bundle in the positive-utility set. -/
-theorem fn29_pos_parts {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {β : ℝ} {x : Fin 3 → ℝ}
+theorem fn29_pos_parts {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β) {x : Fin 3 → ℝ}
     (hx : x ∈ nonnegOrthant 3) (hu : 0 < fn29Utility α β x) :
     0 < x 0 ∧ 0 < x 2 + 2 * β * Real.sqrt (x 1) := by
   have h1 : 0 < 1 - α := by linarith
+  have hx1 : 0 ≤ x 1 := hx 1
+  have hx2 : 0 ≤ x 2 := hx 2
+  have hs : 0 ≤ Real.sqrt (x 1) := Real.sqrt_nonneg _
   constructor
   · by_contra h
     push Not at h
@@ -269,25 +288,42 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
   constructor
   · intro x hx y hy a b ha hb hab
     obtain rfl : b = 1 - a := by linarith
-    obtain ⟨hx0, hxg⟩ := fn29_pos_parts hα0 hα1 hx.1 hx.2
-    obtain ⟨hy0, hyg⟩ := fn29_pos_parts hα0 hα1 hy.1 hy.2
-    have hsc := fn29_sqrt_concave (hx.1 1) (hy.1 1) ha (by linarith)
+    obtain ⟨hx0, hxg⟩ := fn29_pos_parts hα0 hα1 hβ hx.1 hx.2
+    obtain ⟨hy0, hyg⟩ := fn29_pos_parts hα0 hα1 hβ hy.1 hy.2
+    have hb' : 0 ≤ 1 - a := by linarith
+    have hsc := fn29_sqrt_concave (hx.1 1) (hy.1 1) ha hb'
     refine ⟨?_, ?_⟩
     · intro l
       fin_cases l <;> simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      · exact add_nonneg (mul_nonneg ha (hx.1 0)) (mul_nonneg (by linarith) (hy.1 0))
-      · exact add_nonneg (mul_nonneg ha (hx.1 1)) (mul_nonneg (by linarith) (hy.1 1))
-      · exact add_nonneg (mul_nonneg ha (hx.1 2)) (mul_nonneg (by linarith) (hy.1 2))
+      · exact add_nonneg (mul_nonneg ha (hx.1 0)) (mul_nonneg hb' (hy.1 0))
+      · exact add_nonneg (mul_nonneg ha (hx.1 1)) (mul_nonneg hb' (hy.1 1))
+      · exact add_nonneg (mul_nonneg ha (hx.1 2)) (mul_nonneg hb' (hy.1 2))
     · have hg : 0 < (a • x + (1 - a) • y) 2 + 2 * β * Real.sqrt ((a • x + (1 - a) • y) 1) := by
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        nlinarith
+        have hS := mul_le_mul_of_nonneg_left hsc (show 0 ≤ 2 * β by positivity)
+        have h1 : 0 ≤ a * (x 2 + 2 * β * Real.sqrt (x 1)) := mul_nonneg ha hxg.le
+        have e : a * x 2 + (1 - a) * y 2 +
+            2 * β * (a * Real.sqrt (x 1) + (1 - a) * Real.sqrt (y 1)) =
+            a * (x 2 + 2 * β * Real.sqrt (x 1)) +
+              (1 - a) * (y 2 + 2 * β * Real.sqrt (y 1)) := by ring
+        have hpos : 0 < a * x 2 + (1 - a) * y 2 +
+            2 * β * (a * Real.sqrt (x 1) + (1 - a) * Real.sqrt (y 1)) := by
+          rw [e]
+          rcases ha.lt_or_eq with ha' | ha'
+          · exact add_pos_of_nonneg_of_pos h1 (mul_pos (by linarith) hyg)
+          · rw [ha'.symm, zero_mul, zero_add, sub_zero, one_mul]
+            exact hyg
+        linarith
       have h0 : 0 < (a • x + (1 - a) • y) 0 := by
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        positivity
+        rcases ha.lt_or_eq with ha' | ha'
+        · exact add_pos_of_pos_of_nonneg (mul_pos ha' hx0) (mul_nonneg hb' hy0.le)
+        · rw [ha'.symm, zero_mul, zero_add, sub_zero, one_mul]
+          exact hy0
       exact mul_pos (Real.rpow_pos_of_pos h0 _) (Real.rpow_pos_of_pos hg _)
   · intro x hx y hy hxy θ hθ0 hθ1 t htx hty
-    obtain ⟨hx0, hxg⟩ := fn29_pos_parts hα0 hα1 hx.1 hx.2
-    obtain ⟨hy0, hyg⟩ := fn29_pos_parts hα0 hα1 hy.1 hy.2
+    obtain ⟨hx0, hxg⟩ := fn29_pos_parts hα0 hα1 hβ hx.1 hx.2
+    obtain ⟨hy0, hyg⟩ := fn29_pos_parts hα0 hα1 hβ hy.1 hy.2
     have hθ1' : 0 < 1 - θ := by linarith
     set z := θ • x + (1 - θ) • y with hz
     have hz0 : 0 < z 0 := by
@@ -298,17 +334,29 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
         (1 - θ) * (y 2 + 2 * β * Real.sqrt (y 1)) ≤
         z 2 + 2 * β * Real.sqrt (z 1) := by
       simp only [hz, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      nlinarith
+      have hS := mul_le_mul_of_nonneg_left hsc (show 0 ≤ 2 * β by positivity)
+      have e : θ * (x 2 + 2 * β * Real.sqrt (x 1)) +
+          (1 - θ) * (y 2 + 2 * β * Real.sqrt (y 1)) =
+          θ * x 2 + (1 - θ) * y 2 +
+            2 * β * (θ * Real.sqrt (x 1) + (1 - θ) * Real.sqrt (y 1)) := by ring
+      rw [e]
+      linarith
     have hzg0 : 0 < z 2 + 2 * β * Real.sqrt (z 1) := by
-      have : 0 < θ * (x 2 + 2 * β * Real.sqrt (x 1)) +
-          (1 - θ) * (y 2 + 2 * β * Real.sqrt (y 1)) := by positivity
+      have hpos : 0 < θ * (x 2 + 2 * β * Real.sqrt (x 1)) +
+          (1 - θ) * (y 2 + 2 * β * Real.sqrt (y 1)) :=
+        add_pos_of_pos_of_nonneg (mul_pos hθ0 hxg) (mul_nonneg hθ1'.le hyg.le)
       linarith
     have hzpos : 0 < fn29Utility α β z :=
       mul_pos (Real.rpow_pos_of_pos hz0 _) (Real.rpow_pos_of_pos hzg0 _)
     rcases le_total t 0 with ht | ht0
     · exact ht.trans_lt hzpos
-    · by_cases hpair : x 0 = y 0 ∧ x 2 + 2 * β * Real.sqrt (x 1) =
-          y 2 + 2 * β * Real.sqrt (y 1)
+    · rcases ht0.lt_or_eq with htpos | htzero
+      swap
+      · rw [← htzero]
+        exact hzpos
+      have ht0 : 0 < t := htpos
+      by_cases hpair : x 0 = y 0 ∧ x 2 + 2 * β * Real.sqrt (x 1) =
+            y 2 + 2 * β * Real.sqrt (y 1)
       · -- Same `(x₁, x₃ + 2β√x₂)` but `x ≠ y` forces `x₂ ≠ y₂`; strict √ concavity applies.
         have h1ne : x 1 ≠ y 1 := by
           intro h1eq
@@ -327,11 +375,17 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
         have hzg' : z 2 + 2 * β * Real.sqrt (z 1) >
             x 2 + 2 * β * Real.sqrt (x 1) := by
           simp only [hz, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-          nlinarith [hpair.2]
+          have hS := mul_lt_mul_of_pos_left hstrict (show 0 < 2 * β by positivity)
+          have heq : θ * (x 2 + 2 * β * Real.sqrt (x 1)) +
+              (1 - θ) * (y 2 + 2 * β * Real.sqrt (y 1)) =
+              x 2 + 2 * β * Real.sqrt (x 1) := by
+            rw [← hpair.2]
+            ring
+          linarith
         have hux : t ≤ x 0 ^ α * (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) := htx
         have hpow : (x 2 + 2 * β * Real.sqrt (x 1)) ^ (1 - α) <
             (z 2 + 2 * β * Real.sqrt (z 1)) ^ (1 - α) :=
-          Real.rpow_lt_rpow (by positivity) hzg' h1
+          Real.rpow_lt_rpow hxg.le hzg' h1
         have hmul := mul_lt_mul_of_pos_left hpow (Real.rpow_pos_of_pos hx0 α)
         unfold fn29Utility
         rw [hz0']
@@ -358,17 +412,25 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
           by_cases h0ne : x 0 = y 0
           · have hgne : x 2 + 2 * β * Real.sqrt (x 1) ≠
                 y 2 + 2 * β * Real.sqrt (y 1) := fun h => hpair ⟨h0ne, h⟩
-            have h1 := strictConcaveOn_log_Ioi.2 hxg hyg hgne hθ0 hθ1' (by ring)
-            simp only [smul_eq_mul] at h1
-            rw [h0ne] at *
-            have h2 : θ * y 0 + (1 - θ) * y 0 = y 0 := by ring
-            rw [h2] at *
-            nlinarith
-          · have h1 := strictConcaveOn_log_Ioi.2 hx0 hy0 h0ne hθ0 hθ1' (by ring)
-            have h2 := strictConcaveOn_log_Ioi.concaveOn.2 hxg hyg hθ0.le hθ1'.le
+            have hstrict_g := strictConcaveOn_log_Ioi.2 hxg hyg hgne hθ0 hθ1' (by ring)
+            simp only [smul_eq_mul] at hstrict_g
+            have hlogx' : Real.log t ≤ α * Real.log (y 0) +
+                (1 - α) * Real.log (x 2 + 2 * β * Real.sqrt (x 1)) := by
+              rwa [h0ne] at hlogx
+            have hx' := mul_le_mul_of_nonneg_left hlogx' hθ0.le
+            have hy' := mul_le_mul_of_nonneg_left hlogy hθ1'.le
+            have hmul := mul_lt_mul_of_pos_left hstrict_g h1
+            rw [h0ne, show θ * y 0 + (1 - θ) * y 0 = y 0 by ring]
+            linarith only [hx', hy', hmul]
+          · have hstrict_0 := strictConcaveOn_log_Ioi.2 hx0 hy0 h0ne hθ0 hθ1' (by ring)
+            have hconc_g := strictConcaveOn_log_Ioi.concaveOn.2 hxg hyg hθ0.le hθ1'.le
               (by ring)
-            simp only [smul_eq_mul] at h1 h2
-            nlinarith
+            simp only [smul_eq_mul] at hstrict_0 hconc_g
+            have hx' := mul_le_mul_of_nonneg_left hlogx hθ0.le
+            have hy' := mul_le_mul_of_nonneg_left hlogy hθ1'.le
+            have h1' := mul_lt_mul_of_pos_left hstrict_0 hα0
+            have h2' := mul_le_mul_of_nonneg_left hconc_g h1.le
+            linarith only [hx', hy', h1', h2']
         have hlogz' : Real.log t < Real.log (z 0 ^ α *
             (z 2 + 2 * β * Real.sqrt (z 1)) ^ (1 - α)) := by
           rw [Real.log_mul (Real.rpow_pos_of_pos hz0 _).ne'
@@ -377,7 +439,9 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
             simp only [hz, Pi.add_apply, Pi.smul_apply, smul_eq_mul]; linarith
           have h0log := (Real.log_le_log_iff hma hz0).2 h0le
           have hglog := (Real.log_le_log_iff hmb hzg0).2 hzg
-          nlinarith
+          have h0log' := mul_le_mul_of_nonneg_left h0log hα0.le
+          have hglog' := mul_le_mul_of_nonneg_left hglog h1.le
+          linarith only [hlogz, h0log', hglog']
         exact (Real.log_lt_log_iff ht0 hzpos).mp hlogz'
 
 /-- The utility is quasiconcave on the whole `ℝ³_+`. -/
@@ -387,23 +451,37 @@ theorem fn29Utility_quasiconcaveOn {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
   rcases le_total r 0 with hr | hr
   · have hset : {x ∈ nonnegOrthant 3 | r ≤ fn29Utility α β x} = nonnegOrthant 3 := by
       ext x
-      simp only [Set.mem_setOf_eq]
+      simp only [Set.mem_ofPred_eq]
       exact ⟨fun h => h.1, fun h => ⟨h, hr.trans (fn29Utility_nonneg hα0.le hα1.le hβ.le h)⟩⟩
     rw [hset]
     exact convex_nonnegOrthant 3
   · rcases hr.lt_or_eq with hrpos | hrzero
-    · have hconv := (fn29Utility_strictlyQuasiconcaveOn_pos hα0 hα1 hβ).1
-      intro x hx y hy a b ha hb hab
+    · intro x hx y hy a b ha hb hab
+      obtain rfl : b = 1 - a := by linarith
       have hx' : x ∈ {x ∈ nonnegOrthant 3 | 0 < fn29Utility α β x} :=
         ⟨hx.1, lt_of_lt_of_le hrpos hx.2⟩
       have hy' : y ∈ {x ∈ nonnegOrthant 3 | 0 < fn29Utility α β x} :=
         ⟨hy.1, lt_of_lt_of_le hrpos hy.2⟩
-      exact ⟨(convex_nonnegOrthant 3) hx.1 hy.1 ha hb hab,
-        (hconv hx' hy' ha hb hab).2⟩
+      refine ⟨(convex_nonnegOrthant 3) hx.1 hy.1 ha hb hab, ?_⟩
+      by_cases hxy : x = y
+      · subst y
+        have hax : a • x + (1 - a) • x = x := by
+          rw [← add_smul, show a + (1 - a) = (1 : ℝ) by ring, one_smul]
+        rw [hax]
+        exact hx.2
+      · rcases ha.lt_or_eq with ha' | ha'
+        · rcases hb.lt_or_eq with hb' | hb'
+          · exact ((fn29Utility_strictlyQuasiconcaveOn_pos hα0 hα1 hβ).2 hx' hy' hxy a ha'
+              (by linarith) r hx.2 hy.2).le
+          · have ha1 : a = 1 := by linarith
+            rw [hb', ha1, one_smul, zero_smul, add_zero]
+            exact hx.2
+        · rw [ha'.symm, zero_smul, sub_zero, one_smul, zero_add]
+          exact hy.2
     · subst r
       have hset : {x ∈ nonnegOrthant 3 | (0 : ℝ) ≤ fn29Utility α β x} = nonnegOrthant 3 := by
         ext x
-        simp only [Set.mem_setOf_eq]
+        simp only [Set.mem_ofPred_eq]
         exact ⟨fun h => h.1, fun h =>
           ⟨h, fn29Utility_nonneg hα0.le hα1.le hβ.le h⟩⟩
       rw [hset]

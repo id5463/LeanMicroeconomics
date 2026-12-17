@@ -43,16 +43,7 @@ theorem fn29Demand_interior {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
     have hw0 := fn29CritWealth_pos hα0 hα1 hβ hp
     rw [fn29Demand_corner le_rfl]
     funext l
-    fin_cases l
-    · simp only [fn29_vec3_zero, fn29FullIncome, fn29CritWealth] at *
-      field_simp
-      ring
-    · simp only [fn29_vec3_one, fn29FullIncome, fn29CritWealth] at *
-      field_simp
-      ring
-    · simp only [fn29_vec3_two, fn29FullIncome, fn29CritWealth] at *
-      field_simp
-      ring
+    fin_cases l <;> simp [fn29FullIncome, fn29CritWealth] <;> field_simp <;> ring
 
 /-- At `w = 0`, the demand is `0`. -/
 theorem fn29Demand_zero_wealth {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -73,18 +64,13 @@ theorem fn29Demand_mem_budgetSet {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
   have hp2 := hp 2
   by_cases hc : w ≤ fn29CritWealth α β p
   · rw [fn29Demand_corner hc]
-    constructor
-    · refine ⟨fun l => ?_, ?_⟩
-      · fin_cases l <;> simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two] <;> positivity
-      · rw [fn29_dotProduct]
-        simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
-        field_simp
-        ring_nf
-        exact le_rfl
-    · rw [fn29_dotProduct]
+    have hdot : p ⬝ᵥ ![2 * α * w / ((1 + α) * p 0), (1 - α) * w / ((1 + α) * p 1), 0] = w := by
+      rw [fn29_dotProduct]
       simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
       field_simp
       ring
+    refine ⟨⟨fun l => ?_, hdot.le⟩, hdot⟩
+    fin_cases l <;> simp <;> positivity
   · rw [fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc)]
     have hw' : (1 + α) / (1 - α) * (β ^ 2 * p 2 ^ 2 / p 1) ≤ w := le_of_not_ge hc
     have hx2 : 0 ≤ (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 := by
@@ -94,25 +80,20 @@ theorem fn29Demand_mem_budgetSet {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (
       have hmul := mul_le_mul_of_nonneg_right hw' (show 0 ≤ p 1 * p 2 by positivity)
       field_simp at hmul ⊢
       nlinarith
-    constructor
-    · refine ⟨fun l => ?_, ?_⟩
-      · fin_cases l
-        · simp only [fn29_vec3_zero]
-          exact div_nonneg (mul_nonneg hα0.le (by unfold fn29FullIncome; positivity)) hp0.le
-        · simp only [fn29_vec3_one]
-          positivity
-        · simp only [fn29_vec3_two]
-          exact hx2
-      · rw [fn29_dotProduct]
-        simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
-        field_simp
-        unfold fn29FullIncome
-        ring_nf
-        exact le_rfl
-    · rw [fn29_dotProduct]
+    have hdot : p ⬝ᵥ ![α * fn29FullIncome β p w / p 0, β ^ 2 * p 2 ^ 2 / p 1 ^ 2,
+        (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1] = w := by
+      rw [fn29_dotProduct]
       simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, fn29FullIncome]
       field_simp
       ring
+    refine ⟨⟨fun l => ?_, hdot.le⟩, hdot⟩
+    fin_cases l
+    · simp
+      exact div_nonneg (mul_nonneg hα0.le (by unfold fn29FullIncome; positivity)) hp0.le
+    · simp
+      exact div_nonneg (sq_nonneg _) (sq_nonneg _)
+    · simp
+      exact hx2
 
 /-- For `w > 0`, the demanded bundle has `x₀ > 0`, `x₁ > 0` and `x̃ = x₂ + 2β√x₁ > 0`. -/
 theorem fn29Demand_pos_parts {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -128,30 +109,23 @@ theorem fn29Demand_pos_parts {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
   · rw [fn29Demand_corner hc]
     simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
     refine ⟨by positivity, by positivity, ?_⟩
-    have : 0 < Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) := Real.sqrt_pos.2 (by positivity)
-    positivity
+    have hs : 0 < Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) := Real.sqrt_pos.2 (by positivity)
+    exact add_pos_of_nonneg_of_pos (by simp) (mul_pos (by positivity) hs)
   · rw [fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc)]
     have hw' : (1 + α) / (1 - α) * (β ^ 2 * p 2 ^ 2 / p 1) ≤ w := le_of_not_ge hc
     have hW : 0 < fn29FullIncome β p w := by
       unfold fn29FullIncome
       positivity
-    have hx2 : 0 < (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 := by
-      rcases hw'.lt_or_eq with hlt | heq
-      · rw [sub_pos, div_lt_div_iff₀ hp1 hp2]
-        unfold fn29FullIncome
-        have hmul := mul_lt_mul_of_pos_right hlt (show 0 < p 1 * p 2 by positivity)
-        field_simp at hmul ⊢
-        nlinarith
-      · have heq' := heq
-        unfold fn29CritWealth at heq'
-        have : (1 - α) * fn29FullIncome β p w / p 2 = 2 * β ^ 2 * p 2 / p 1 := by
-          unfold fn29FullIncome
-          field_simp at heq' ⊢
-          nlinarith
-        linarith
+    have hx2 : 0 ≤ (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 := by
+      rw [sub_nonneg, div_le_div_iff₀ hp1 hp2]
+      unfold fn29FullIncome
+      have hmul := mul_le_mul_of_nonneg_right hw' (show 0 ≤ p 1 * p 2 by positivity)
+      field_simp at hmul ⊢
+      nlinarith
     simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
     refine ⟨by positivity, by positivity, ?_⟩
     have hs : 0 < Real.sqrt (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) := Real.sqrt_pos.2 (by positivity)
+    have hpos : 0 < 2 * β * Real.sqrt (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) := mul_pos (by positivity) hs
     linarith
 
 /-- Square root of the second coordinate of the demanded bundle. -/
@@ -164,8 +138,8 @@ theorem fn29Demand_sqrt_one {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
   have hp1 := hp 1
   have hp2 := hp 2
   by_cases hc : w ≤ fn29CritWealth α β p
-  · rw [if_pos hc, fn29Demand_corner hc]
-  · rw [if_neg hc, fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc)]
+  · simp [hc, fn29Demand_corner hc]
+  · simp only [hc, ↓reduceIte, fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc)]
     simp only [fn29_vec3_one]
     rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)]
     field_simp
@@ -192,8 +166,6 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
   have hsy : 0 ≤ Real.sqrt (y 1) := Real.sqrt_nonneg _
   have ht0 : 0 < fn29Utility α β (fn29Demand α β p w) := by
     exact mul_pos (Real.rpow_pos_of_pos hx0 _) (Real.rpow_pos_of_pos hxg _)
-  have hty : 0 < fn29Utility α β y := by
-    exact mul_pos (Real.rpow_pos_of_pos hy0 _) (Real.rpow_pos_of_pos hyg _)
   have hlogx : Real.log (fn29Utility α β (fn29Demand α β p w)) =
       α * Real.log (fn29Demand α β p w 0) +
         (1 - α) * Real.log (fn29Demand α β p w 2 +
@@ -229,11 +201,18 @@ theorem fn29_log_sub_log_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ :
       (1 - α) / (fn29Demand α β p w 2 + 2 * β * Real.sqrt (fn29Demand α β p w 1)) *
         ((y 2 - fn29Demand α β p w 2) +
           β / Real.sqrt (fn29Demand α β p w 1) * (y 1 - fn29Demand α β p w 1)) := by
-    field_simp
-    ring
+    field_simp <;> ring
+  have hstep : (y 2 + 2 * β * Real.sqrt (y 1)) /
+      (fn29Demand α β p w 2 + 2 * β * Real.sqrt (fn29Demand α β p w 1)) - 1 ≤
+      ((y 2 - fn29Demand α β p w 2) +
+        β / Real.sqrt (fn29Demand α β p w 1) * (y 1 - fn29Demand α β p w 1)) /
+        (fn29Demand α β p w 2 + 2 * β * Real.sqrt (fn29Demand α β p w 1)) := by
+    rw [div_sub' hxg.ne', mul_one, div_le_div_iff_of_pos_right hxg]
+    linarith [htan']
   rw [hlogx, hlogy, e0]
   have hmul0 := mul_le_mul_of_nonneg_left h0 hα0.le
-  have hmulg := mul_le_mul_of_nonneg_left (hg.trans (by linarith [htan'])) h1.le
+  have hmulg := mul_le_mul_of_nonneg_left (hg.trans hstep) h1.le
+  rw [← mul_div_assoc] at hmulg
   nlinarith [eg]
 
 /-- Corner coefficient bound: for `0 < w ≤ w*(p)`, the coefficient of `y₂` in the tangent
@@ -261,11 +240,10 @@ theorem fn29_corner_coeff_le {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ 
     have hws : w ≤ (1 + α) / (1 - α) * (β ^ 2 * p 2 ^ 2 / p 1) := hc
     have hcancel : (1 + α) ^ 2 * β ^ 2 * p 2 ^ 2 * ((1 - α) * w / ((1 + α) * p 1)) =
         ((1 + α) * (1 - α) * β ^ 2 * p 2 ^ 2 / p 1) * w := by
-      field_simp
-      ring
+      field_simp [h1.ne', h2.ne', hp1.ne'] <;> ring
     rw [hcancel]
     have hmul := mul_le_mul_of_nonneg_right hws (show 0 ≤ (1 - α) * p 1 by positivity)
-    field_simp at hmul ⊢
+    field_simp [h1.ne', h2.ne', hp1.ne'] at hmul ⊢
     nlinarith
   nlinarith
 
@@ -302,39 +280,37 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
         have htan := fn29_log_sub_log_le hα0 hα1 hβ hp hw0 hy.1 hy0' hyg'
         have hpy : p 0 * y 0 + p 1 * y 1 + p 2 * y 2 ≤ w := by
           simpa [fn29_dotProduct] using hy.2
+        have hty : 0 < fn29Utility α β y :=
+          mul_pos (Real.rpow_pos_of_pos hy0' _) (Real.rpow_pos_of_pos hyg' _)
         by_cases hc : w ≤ fn29CritWealth α β p
         · -- Corner regime: multiply the tangent inequality by `2w > 0` to clear denominators.
           rw [fn29Demand_corner hc] at htan
           simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, add_zero] at htan
           have hc2 := fn29_corner_coeff_le hα0 hα1 hβ hp hw0 hc
-          have hsq : Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) ^ 2 =
-              (1 - α) * w / ((1 + α) * p 1) := Real.sq_sqrt (by positivity)
+          set s := Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) with hs
+          have hs0 : 0 < s := Real.sqrt_pos.2 (by positivity)
+          have hsq : s * s = (1 - α) * w / ((1 + α) * p 1) := Real.mul_self_sqrt (by positivity)
+          rw [← hs] at htan hc2
           have hc0 : α / (2 * α * w / ((1 + α) * p 0)) * (y 0 - 2 * α * w / ((1 + α) * p 0)) =
               (1 + α) * p 0 / (2 * w) * y 0 - (1 + α) / 2 := by
-            field_simp
-            ring
-          have hc1 : (1 - α) * β /
-              (2 * β * Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) *
-                Real.sqrt ((1 - α) * w / ((1 + α) * p 1))) *
-              (y 1 - (1 - α) * w / ((1 + α) * p 1)) =
+            field_simp [hα0.ne', hw0.ne', h2.ne'] <;> ring
+          have hden : 2 * β * s * s = 2 * β * ((1 - α) * w / ((1 + α) * p 1)) := by
+            rw [← mul_assoc, hsq]
+          have hc1 : (1 - α) * β / (2 * β * s * s) * (y 1 - (1 - α) * w / ((1 + α) * p 1)) =
               (1 + α) * p 1 / (2 * w) * y 1 - (1 - α) / 2 := by
-            field_simp
-            nlinarith [hsq]
-          have hc2' : (1 - α) / (2 * β * Real.sqrt ((1 - α) * w / ((1 + α) * p 1))) *
-              y 2 ≤ (1 + α) * p 2 / (2 * w) * y 2 :=
+            rw [hden]
+            field_simp [hw0.ne', h1.ne', h2.ne', hβ.ne', hp1.ne'] <;> ring
+          have hc2' : (1 - α) / (2 * β * s) * y 2 ≤ (1 + α) * p 2 / (2 * w) * y 2 :=
             mul_le_mul_of_nonneg_right hc2 hy2nn
           have hsum : Real.log (fn29Utility α β y) -
               Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
-            have hsne : Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) ≠ 0 :=
-              (Real.sqrt_pos.2 (by positivity)).ne'
             have h1' := mul_le_mul_of_nonneg_right hc0.le (show (0 : ℝ) ≤ 2 * w by positivity)
             have h2' := mul_le_mul_of_nonneg_right hc1.le (show (0 : ℝ) ≤ 2 * w by positivity)
             have h3' := mul_le_mul_of_nonneg_right hc2' (show (0 : ℝ) ≤ 2 * w by positivity)
             have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ 2 * w by positivity)
-            field_simp [hsne] at h1' h2' h3' ht' ⊢
-            nlinarith
-          have hlog := (Real.log_le_log_iff (by positivity) ht0).mp (by linarith)
-          exact hlog
+            field_simp [hs0.ne', hw0.ne', hα0.ne', h1.ne', h2.ne', hβ.ne'] at h1' h2' h3' ht'
+            linarith
+          exact (Real.log_le_log_iff hty ht0).mp (by linarith)
         · -- Interior regime: all three coefficients equal `p_l / W`.
           have hw' : fn29CritWealth α β p ≤ w := le_of_not_ge hc
           rw [fn29Demand_interior hα0 hα1 hβ hp hw'] at htan
@@ -342,45 +318,41 @@ theorem fn29Utility_le_demand {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ
           have hW : 0 < fn29FullIncome β p w := by
             unfold fn29FullIncome
             positivity
+          have hWne : fn29FullIncome β p w ≠ 0 := hW.ne'
           have hs : Real.sqrt (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) = β * p 2 / p 1 := by
             rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)]
             field_simp
           rw [hs] at htan
           have hg : (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 +
               2 * β * (β * p 2 / p 1) = (1 - α) * fn29FullIncome β p w / p 2 := by
-            field_simp
-            ring
+            field_simp [hp1.ne', hp2.ne'] <;> ring
           rw [hg] at htan
           have hc0 : α / (α * fn29FullIncome β p w / p 0) *
               (y 0 - α * fn29FullIncome β p w / p 0) =
               p 0 / fn29FullIncome β p w * y 0 - α := by
-            field_simp
-            ring
+            field_simp [hα0.ne', hWne, hp0.ne'] <;> ring
           have hc1 : (1 - α) * β / ((1 - α) * fn29FullIncome β p w / p 2 * (β * p 2 / p 1)) *
               (y 1 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
               p 1 / fn29FullIncome β p w * y 1 - (1 - α) := by
-            field_simp
-            ring
+            field_simp [h1.ne', hβ.ne', hWne, hp1.ne', hp2.ne'] <;> ring
           have hc2 : (1 - α) / ((1 - α) * fn29FullIncome β p w / p 2) *
               (y 2 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
               p 2 / fn29FullIncome β p w * y 2 -
                 p 2 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) / fn29FullIncome β p w := by
-            field_simp
-            ring
+            field_simp [h1.ne', hWne, hp1.ne', hp2.ne'] <;> ring
           have hsum : Real.log (fn29Utility α β y) -
               Real.log (fn29Utility α β (fn29Demand α β p w)) ≤ 0 := by
             have hWw : p 0 * (α * fn29FullIncome β p w / p 0) +
                 p 1 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) +
                 p 2 * ((1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1) = w := by
-              field_simp
+              field_simp [hp0.ne', hp1.ne', hp2.ne']
               unfold fn29FullIncome
               ring
             have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ fn29FullIncome β p w by
               positivity)
-            field_simp at hc0 hc1 hc2 ht' ⊢
-            nlinarith
-          have hlog := (Real.log_le_log_iff (by positivity) ht0).mp (by linarith)
-          exact hlog
+            field_simp [hα0.ne', h1.ne', hβ.ne', hWne, hp0.ne', hp1.ne', hp2.ne'] at hc0 hc1 hc2 ht'
+            linarith
+          exact (Real.log_le_log_iff hty ht0).mp (by linarith)
   · -- Zero wealth: the budget set is `{0}`.
     subst w
     rw [budgetSet_zero_wealth hp, Set.mem_singleton_iff] at hy
@@ -435,117 +407,99 @@ theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
       have hp0 := hp 0
       have hp1 := hp 1
       have hp2 := hp 2
-      by_cases hc : w < fn29CritWealth α β p
-      · -- Strictly inside the corner regime: `y₂ > 0` would make the sum strictly negative.
-        rw [fn29Demand_corner hc.le] at htan ⊢
-        simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, add_zero] at htan ⊢
-        set s := Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) with hs
-        have hs0 : 0 < s := Real.sqrt_pos.2 (by positivity)
-        have hsq : s ^ 2 = (1 - α) * w / ((1 + α) * p 1) := Real.sq_sqrt (by positivity)
-        have hc2 : (1 - α) / (2 * β * s) < (1 + α) * p 2 / (2 * w) := by
-          rw [div_lt_div_iff₀ (by positivity : 0 < 2 * β * s) (by positivity : 0 < 2 * w)]
-          have hstep : (1 - α) * w < (1 + α) * β * p 2 * s := by
-            rw [← sq_lt_sq₀ (by positivity) (by positivity)]
-            have hsq' : ((1 + α) * β * p 2 * s) ^ 2 =
-                (1 + α) ^ 2 * β ^ 2 * p 2 ^ 2 * ((1 - α) * w / ((1 + α) * p 1)) := by
-              rw [mul_pow, hsq]
-              ring
-            rw [hsq']
-            have hws : w < (1 + α) / (1 - α) * (β ^ 2 * p 2 ^ 2 / p 1) := hc
-            have hcancel : (1 + α) ^ 2 * β ^ 2 * p 2 ^ 2 * ((1 - α) * w / ((1 + α) * p 1)) =
-                ((1 + α) * (1 - α) * β ^ 2 * p 2 ^ 2 / p 1) * w := by
-              field_simp
-              ring
-            rw [hcancel]
-            have hmul := mul_lt_mul_of_pos_right hws (show 0 < (1 - α) * p 1 by positivity)
-            field_simp at hmul ⊢
-            nlinarith
-          nlinarith
-        have hc0 : α / (2 * α * w / ((1 + α) * p 0)) * (y 0 - 2 * α * w / ((1 + α) * p 0)) =
-            (1 + α) * p 0 / (2 * w) * y 0 - (1 + α) / 2 := by
-          field_simp
-          ring
-        have hc1 : (1 - α) * β / (2 * β * s * s) * (y 1 - (1 - α) * w / ((1 + α) * p 1)) =
-            (1 + α) * p 1 / (2 * w) * y 1 - (1 - α) / 2 := by
-          field_simp
-          nlinarith [hsq]
-        have hlin : (1 + α) * p 0 * (y 0 - 2 * α * w / ((1 + α) * p 0)) +
-            (1 + α) * p 1 * (y 1 - (1 - α) * w / ((1 + α) * p 1)) +
-            (2 * w) * ((1 - α) / (2 * β * s)) * y 2 ≤ 0 := by
-          have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ 2 * w by positivity)
-          field_simp [hs0.ne'] at hc0 hc1 ht' ⊢
-          nlinarith
-        have hy2 : y 2 = 0 := by
-          by_contra h
-          have hy2pos : 0 < y 2 := lt_of_le_of_ne (hy.1 2) (Ne.symm h)
-          have hstrict := mul_lt_mul_of_pos_right hc2 hy2pos
-          have hmul := mul_lt_mul_of_pos_left hstrict (show 0 < 2 * w by positivity)
-          have hxw : p 0 * (2 * α * w / ((1 + α) * p 0)) +
-              p 1 * ((1 - α) * w / ((1 + α) * p 1)) = w := by
-            field_simp
-            ring
-          nlinarith
-        have hxw : p 0 * (2 * α * w / ((1 + α) * p 0)) +
-            p 1 * ((1 - α) * w / ((1 + α) * p 1)) = w := by
-          field_simp
-          ring
-        have hy0' : y 0 = 2 * α * w / ((1 + α) * p 0) := by
-          rw [hy2] at hlin
-          nlinarith
-        have hy1' : y 1 = (1 - α) * w / ((1 + α) * p 1) := by
-          rw [hy2] at hlin
-          nlinarith
-        rw [hy0', hy1', hy2]
-      · -- Interior regime (including the boundary `w = w*(p)`).
-        have hw' : fn29CritWealth α β p ≤ w := le_of_not_gt hc
-        rw [fn29Demand_interior hα0 hα1 hβ hp hw'] at htan ⊢
-        simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two] at htan ⊢
-        have hW : 0 < fn29FullIncome β p w := by
-          unfold fn29FullIncome
-          positivity
-        have hs : Real.sqrt (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) = β * p 2 / p 1 := by
-          rw [Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)]
-          field_simp
-        rw [hs] at htan
-        have hg : (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 +
-            2 * β * (β * p 2 / p 1) = (1 - α) * fn29FullIncome β p w / p 2 := by
-          field_simp
-          ring
-        rw [hg] at htan
-        have hc0 : α / (α * fn29FullIncome β p w / p 0) *
-            (y 0 - α * fn29FullIncome β p w / p 0) =
-            p 0 / fn29FullIncome β p w * y 0 - α := by
-          field_simp
-          ring
-        have hc1 : (1 - α) * β / ((1 - α) * fn29FullIncome β p w / p 2 * (β * p 2 / p 1)) *
-            (y 1 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
-            p 1 / fn29FullIncome β p w * y 1 - (1 - α) := by
-          field_simp
-          ring
-        have hc2 : (1 - α) / ((1 - α) * fn29FullIncome β p w / p 2) *
-            (y 2 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) =
-            p 2 / fn29FullIncome β p w * y 2 -
-              p 2 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) / fn29FullIncome β p w := by
-          field_simp
-          ring
-        have hWw : p 0 * (α * fn29FullIncome β p w / p 0) +
-            p 1 * (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) +
-            p 2 * ((1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1) = w := by
-          field_simp
-          unfold fn29FullIncome
-          ring
-        have hlin : p 0 * (y 0 - α * fn29FullIncome β p w / p 0) +
-            p 1 * (y 1 - β ^ 2 * p 2 ^ 2 / p 1 ^ 2) +
-            p 2 * (y 2 - ((1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1)) ≤ 0 := by
-          have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ fn29FullIncome β p w by
-            positivity)
-          field_simp at hc0 hc1 hc2 ht' ⊢
-          nlinarith
-        have hy0' : y 0 = α * fn29FullIncome β p w / p 0 := by nlinarith
-        have hy1' : y 1 = β ^ 2 * p 2 ^ 2 / p 1 ^ 2 := by nlinarith
-        have hy2' : y 2 = (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 := by
-          nlinarith
-        rw [hy0', hy1', hy2']
+      set x0 := fn29Demand α β p w 0 with hx0def
+      set x1 := fn29Demand α β p w 1 with hx1def
+      set x2 := fn29Demand α β p w 2 with hx2def
+      set xg := x2 + 2 * β * Real.sqrt x1 with hxgdef
+      set yg := y 2 + 2 * β * Real.sqrt (y 1) with hygdef
+      have hx0' : 0 < x0 := hx0
+      have hx1' : 0 < x1 := hx1
+      have hxg' : 0 < xg := hxg
+      have hsx : 0 < Real.sqrt x1 := Real.sqrt_pos.2 hx1'
+      have hsy : 0 ≤ Real.sqrt (y 1) := Real.sqrt_nonneg _
+      have hlog0 : Real.log (y 0) - Real.log x0 ≤ y 0 / x0 - 1 := by
+        have h := Real.log_le_sub_one_of_pos (div_pos hy0 hx0')
+        rwa [Real.log_div hy0.ne' hx0'.ne'] at h
+      have hlogg : Real.log yg - Real.log xg ≤ yg / xg - 1 := by
+        have h := Real.log_le_sub_one_of_pos (div_pos hyg hxg')
+        rwa [Real.log_div hyg.ne' hxg'.ne'] at h
+      have htan1 : 2 * β * Real.sqrt (y 1) - 2 * β * Real.sqrt x1 ≤
+          β / Real.sqrt x1 * (y 1 - x1) := by
+        have h := (sq_tangent (a := Real.sqrt x1) (b := y 1) (hy.1 1)).1
+        rw [Real.sq_sqrt hx1'.le] at h
+        rw [div_mul_eq_mul_div, le_div_iff₀ hsx]
+        nlinarith [Real.sq_sqrt hx1'.le]
+      have hstep : yg / xg - 1 ≤
+          ((y 2 - x2) + β / Real.sqrt x1 * (y 1 - x1)) / xg := by
+        rw [div_sub' hxg'.ne', mul_one, div_le_div_iff_of_pos_right hxg']
+        linarith [htan1]
+      have hlogx : Real.log (fn29Utility α β (fn29Demand α β p w)) =
+          α * Real.log x0 + (1 - α) * Real.log xg := by
+        unfold fn29Utility
+        rw [Real.log_mul (Real.rpow_pos_of_pos hx0' _).ne' (Real.rpow_pos_of_pos hxg' _).ne',
+          Real.log_rpow hx0', Real.log_rpow hxg']
+      have hlogy : Real.log (fn29Utility α β y) =
+          α * Real.log (y 0) + (1 - α) * Real.log yg := by
+        unfold fn29Utility
+        rw [Real.log_mul (Real.rpow_pos_of_pos hy0 _).ne' (Real.rpow_pos_of_pos hyg _).ne',
+          Real.log_rpow hy0, Real.log_rpow hyg]
+      have hlogeq : α * (Real.log (y 0) - Real.log x0) +
+          (1 - α) * (Real.log yg - Real.log xg) = 0 := by
+        rw [heq] at hlogy
+        rw [hlogx] at hlogy
+        linarith
+      have hsum0 : α * (y 0 / x0 - 1) + (1 - α) * (yg / xg - 1) ≤ 0 := by
+        have ht' := mul_le_mul_of_nonneg_right htan (show (0 : ℝ) ≤ 1 by norm_num)
+        rw [hlogx, hlogy] at ht'
+        have h0' := mul_le_mul_of_nonneg_left hlog0 hα0.le
+        have hg' := mul_le_mul_of_nonneg_left hstep h1.le
+        have e0 : α / x0 * (y 0 - x0) = α * (y 0 / x0 - 1) := by field_simp
+        have eg : (1 - α) / xg * (y 2 - x2) + ((1 - α) * β) / (xg * Real.sqrt x1) * (y 1 - x1) =
+            (1 - α) * (((y 2 - x2) + β / Real.sqrt x1 * (y 1 - x1)) / xg) := by
+          field_simp [hxg'.ne', hsx.ne'] <;> ring
+        linarith
+      have hy0eq : y 0 = x0 := by
+        by_contra hne
+        have hlt : Real.log (y 0) - Real.log x0 < y 0 / x0 - 1 := by
+          have h := Real.log_lt_sub_one_of_pos (div_pos hy0 hx0') (by
+            intro heq'
+            apply hne
+            exact (div_eq_one_iff_eq hx0'.ne').mp heq')
+          rwa [Real.log_div hy0.ne' hx0'.ne'] at h
+        have h1' := mul_lt_mul_of_pos_left hlt hα0
+        have h2' := mul_le_mul_of_nonneg_left hlogg h1.le
+        linarith
+      have hygeq : yg = xg := by
+        by_contra hne
+        have hlt : Real.log yg - Real.log xg < yg / xg - 1 := by
+          have h := Real.log_lt_sub_one_of_pos (div_pos hyg hxg') (by
+            intro heq'
+            apply hne
+            exact (div_eq_one_iff_eq hxg'.ne').mp heq')
+          rwa [Real.log_div hyg.ne' hxg'.ne'] at h
+        have h1' := mul_le_mul_of_nonneg_left hlog0 hα0.le
+        have h2' := mul_lt_mul_of_pos_left hlt h1
+        linarith
+      have hy1eq : y 1 = x1 := by
+        by_contra hne
+        have hsne : Real.sqrt (y 1) ≠ Real.sqrt x1 := fun h =>
+          hne (by nlinarith [Real.sq_sqrt (hy.1 1), Real.sq_sqrt hx1'.le,
+            Real.sqrt_nonneg (y 1), Real.sqrt_nonneg x1])
+        have hlt : 2 * β * Real.sqrt (y 1) - 2 * β * Real.sqrt x1 <
+            β / Real.sqrt x1 * (y 1 - x1) := by
+          rw [div_mul_eq_mul_div, lt_div_iff₀ hsx]
+          have hsq : (Real.sqrt (y 1) - Real.sqrt x1) ^ 2 > 0 :=
+            sq_pos_of_ne_zero (sub_ne_zero.mpr hsne)
+          nlinarith [Real.sq_sqrt (hy.1 1), Real.sq_sqrt hx1'.le]
+        have h1' := mul_le_mul_of_nonneg_left hlog0 hα0.le
+        have h2' := mul_lt_mul_of_pos_left (hlogg.trans_lt (by
+          rw [div_sub' hxg'.ne', mul_one, div_lt_div_iff_of_pos_right hxg']
+          linarith)) h1
+        linarith
+      have hy2eq : y 2 = x2 := by
+        rw [hygdef, hxgdef, hy1eq] at hygeq
+        linarith
+      rw [hy0eq, hy1eq, hy2eq]
     · -- Zero wealth: both bundles are `0`.
       subst w
       rw [budgetSet_zero_wealth hp, Set.mem_singleton_iff] at hy ⊢
@@ -553,6 +507,37 @@ theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (h
   · rintro rfl
     exact ⟨fn29Demand_mem_budgetSet hα0 hα1 hβ hp hw |>.1,
       fun y hy => fn29Utility_le_demand hα0 hα1 hβ hp hw hy⟩
+
+/-- Logarithm of the corner constant `K_c`. -/
+theorem fn29_log_Kc {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β) :
+    Real.log (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) / (1 + α) ^ ((1 + α) / 2)) =
+      Real.log 2 + α * Real.log α + (1 - α) * Real.log β +
+        (1 - α) / 2 * Real.log (1 - α) - (1 + α) / 2 * Real.log (1 + α) := by
+  have h1 : 0 < 1 - α := by linarith
+  have h2 : 0 < 1 + α := by linarith
+  have h2α : (2 : ℝ) * α ^ α ≠ 0 := by positivity
+  have h2αβ : (2 : ℝ) * α ^ α * β ^ (1 - α) ≠ 0 := by positivity
+  have hnum : (2 : ℝ) * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) ≠ 0 := by positivity
+  have hden : (1 + α) ^ ((1 + α) / 2) ≠ 0 := by positivity
+  rw [Real.log_div hnum hden, Real.log_rpow h2]
+  rw [Real.log_mul h2αβ (by positivity), Real.log_rpow h1]
+  rw [Real.log_mul h2α (by positivity), Real.log_rpow hβ]
+  rw [Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by positivity), Real.log_rpow hα0]
+  ring
+
+/-- Logarithm of the interior constant `C(p₁, p₃)`. -/
+theorem fn29_log_const {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {p : Fin 3 → ℝ}
+    (hp : StrictlyPositive p) :
+    Real.log (fn29Const α p) =
+      α * Real.log α - α * Real.log (p 0) +
+        (1 - α) * Real.log (1 - α) - (1 - α) * Real.log (p 2) := by
+  have h1 : 0 < 1 - α := by linarith
+  have h0 := hp 0
+  have h2 := hp 2
+  rw [fn29Const, Real.log_mul (by positivity) (by positivity),
+    Real.log_rpow (div_pos hα0 h0), Real.log_rpow (div_pos h1 h2),
+    Real.log_div hα0.ne' h0.ne', Real.log_div h1.ne' h2.ne']
+  ring
 
 /-- The demanded bundle attains the closed-form indirect utility `fn29Indirect`. -/
 theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -565,8 +550,9 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
   have hp2 := hp 2
   rcases hw.lt_or_eq with hw0 | hw0
   · by_cases hc : w ≤ fn29CritWealth α β p
-    · rw [fn29Demand_corner hc, fn29Indirect, if_pos hc, fn29IndirectCorner]
-      simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two, add_zero]
+    · rw [fn29Demand_corner hc]
+      simp only [hc, ↓reduceIte,fn29Indirect, fn29IndirectCorner, fn29_vec3_zero, fn29_vec3_one,
+        fn29_vec3_two, add_zero]
       have hx0 : 0 < 2 * α * w / ((1 + α) * p 0) := by positivity
       have hx1 : 0 < (1 - α) * w / ((1 + α) * p 1) := by positivity
       have hs : 0 < Real.sqrt ((1 - α) * w / ((1 + α) * p 1)) := Real.sqrt_pos.2 hx1
@@ -584,21 +570,18 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
         Real.log_rpow hx0, Real.log_rpow (by positivity : 0 < 2 * β *
           Real.sqrt ((1 - α) * w / ((1 + α) * p 1))),
         Real.log_mul (by positivity : (2 : ℝ) * β ≠ 0) hs.ne',
+        Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hβ.ne',
         Real.log_sqrt hx1.le, Real.log_div hx0.ne' (by positivity : (1 + α) * p 0 ≠ 0),
-        Real.log_div hx1.ne' (by positivity : (1 + α) * p 1 ≠ 0)]
-      rw [Real.log_div hKc.ne' hden.ne', Real.log_mul hKc.ne' (by positivity),
-        Real.log_rpow hw0, Real.log_div (by positivity : (2 : ℝ) * α ^ α * β ^ (1 - α) *
-          (1 - α) ^ ((1 - α) / 2) ≠ 0) (by positivity : (1 + α) ^ ((1 + α) / 2) ≠ 0)]
-      rw [Real.log_mul (by positivity : (2 : ℝ) * α ^ α * β ^ (1 - α) ≠ 0) (by positivity),
-        Real.log_mul (by positivity : (2 : ℝ) * α ^ α ≠ 0) (by positivity),
-        Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) (by positivity : α ^ α ≠ 0),
-        Real.log_rpow (by norm_num : (0 : ℝ) < 2), Real.log_rpow hα0, Real.log_rpow hβ,
-        Real.log_rpow h1, Real.log_rpow h2, Real.log_mul hp0.ne' hp1.ne',
-        Real.log_mul h2.ne' hp0.ne', Real.log_mul h2.ne' hp1.ne',
-        Real.log_rpow hp0, Real.log_rpow hp1, Real.log_rpow hp0, Real.log_rpow hp1]
+        Real.log_div hx1.ne' (by positivity : (1 + α) * p 1 ≠ 0),
+        Real.log_mul (by positivity : (2 : ℝ) * α ≠ 0) hw0.ne',
+        Real.log_mul (by norm_num : (2 : ℝ) ≠ 0) hα0.ne',
+        Real.log_mul h1.ne' hw0.ne', Real.log_mul h2.ne' hp0.ne', Real.log_mul h2.ne' hp1.ne',
+        Real.log_div hKc.ne' hden.ne', Real.log_mul hKc.ne' (by positivity),
+        Real.log_rpow hw0, fn29_log_Kc hα0 hα1 hβ,
+        Real.log_mul hp0.ne' (by positivity), Real.log_rpow hp0, Real.log_rpow hp1]
       ring
-    · rw [fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc), fn29Indirect, if_neg hc]
-      simp only [fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
+    · rw [fn29Demand_interior hα0 hα1 hβ hp (le_of_not_ge hc)]
+      simp only [hc, ↓reduceIte,fn29Indirect, fn29_vec3_zero, fn29_vec3_one, fn29_vec3_two]
       have hW : 0 < fn29FullIncome β p w := by
         unfold fn29FullIncome
         positivity
@@ -616,17 +599,16 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
       have hC := fn29Const_pos hα0 hα1 hp
       apply Real.log_injOn_pos (by positivity) (by positivity)
       rw [Real.log_mul (Real.rpow_pos_of_pos hx0 _).ne' (Real.rpow_pos_of_pos hx2 _).ne',
-        Real.log_rpow hx0, Real.log_rpow hx2, fn29Const,
-        Real.log_mul hC.ne' hW.ne', Real.log_mul (by positivity : (α / p 0) ^ α ≠ 0)
-          (by positivity : ((1 - α) / p 2) ^ (1 - α) ≠ 0),
-        Real.log_rpow (div_pos hα0 hp0), Real.log_rpow (div_pos h1 hp2),
+        Real.log_rpow hx0, Real.log_rpow hx2,
+        Real.log_mul hC.ne' hW.ne', fn29_log_const hα0 hα1 hp,
         Real.log_div hx0.ne' hp0.ne', Real.log_div hx2.ne' hp2.ne',
-        Real.log_div hα0.ne' hp0.ne', Real.log_div h1.ne' hp2.ne']
+        Real.log_mul hα0.ne' hW.ne', Real.log_mul h1.ne' hW.ne']
       ring
   · subst w
-    rw [fn29Demand_zero_wealth hα0 hα1 hβ hp, fn29Indirect]
+    rw [fn29Demand_zero_wealth hα0 hα1 hβ hp]
     have hc : (0 : ℝ) ≤ fn29CritWealth α β p := le_of_lt (fn29CritWealth_pos hα0 hα1 hβ hp)
-    rw [if_pos hc, fn29IndirectCorner, Real.zero_rpow (by positivity : (1 + α) / 2 ≠ 0)]
+    simp only [hc, ↓reduceIte,fn29Indirect, fn29IndirectCorner,
+      Real.zero_rpow (by positivity : (1 + α) / 2 ≠ 0), mul_zero, zero_div]
     simp [fn29Utility, Real.zero_rpow hα0.ne']
 
 /-- Global closed form of the indirect utility for `p ≫ 0`, `w ≥ 0`. -/

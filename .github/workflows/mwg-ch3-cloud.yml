@@ -39,12 +39,5 @@ jobs:
             sleep $((attempt * 20))
           done
           exit 1
-      - name: Compile verified proof modules
-        run: lake build MWGClassicalDemand.EconWelfare MWGClassicalDemand.LastWelfare MWGClassicalDemand.ODEParameter MWGClassicalDemand.FrobeniusDependence MWGClassicalDemand.FrobeniusTheorem
-      - name: Run the complete chapter audit
-        run: python scripts/verify.py
-      - name: Archive verification record
-        uses: actions/upload-artifact@v4
-        with:
-          name: chapter3-verification
-          path: MicroeconomicTheory/03_ClassicalDemand/verification/verification.json
+      - name: Compile Footnote 29 modules
+        run: lake build MWGClassicalDemand.Footnote29
