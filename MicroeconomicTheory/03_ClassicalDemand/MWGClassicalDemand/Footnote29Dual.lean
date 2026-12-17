@@ -242,12 +242,13 @@ theorem fn29Indirect_exp {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 
     exact ⟨hpos, by rw [fn29Indirect, ite_eq_left hle, heq]⟩
   · obtain ⟨hge, heq⟩ := fn29Exp_interior_spec hα0 hα1 hβ hp hub (le_of_not_ge hc)
     have hw := fn29CritWealth_pos hα0 hα1 hβ hp
-    have hcrit : fn29Indirect α β p (fn29CritWealth α β p) = fn29CritUtil α β p := by
-      rw [fn29Indirect, ite_eq_left le_rfl, fn29IndirectCorner_critWealth hα0 hα1 hβ hp]
     have hne : fn29Exp α β p ub ≠ fn29CritWealth α β p := by
       intro hEq
-      rw [hEq, hcrit] at heq
-      exact hc (le_of_eq heq.symm)
+      have heq' := heq
+      rw [hEq] at heq'
+      have hcu : fn29CritUtil α β p = ub :=
+        (fn29IndirectInterior_critWealth hα0 hα1 hβ hp).symm.trans heq'
+      exact hc (le_of_eq hcu.symm)
     have hstrict : fn29CritWealth α β p < fn29Exp α β p ub :=
       lt_of_le_of_ne hge (Ne.symm hne)
     exact ⟨lt_of_lt_of_le hw hge,
@@ -463,7 +464,7 @@ theorem fn29Indirect_hasDerivAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1 :
       unfold fn29FullIncome fn29CritWealth
       field_simp [h1.ne', hp1.ne'] <;> ring
     rw [hW, fn29CritWealth]
-    field_simp [h1.ne', h2.ne', hp1.ne', hp2.ne'] <;> ring
+    field_simp [h1.ne', h2.ne', hp1.ne', hp2.ne']
   have hdeq : (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) /
       (1 + α) ^ ((1 + α) / 2)) * ((1 + α) / 2 * (fn29CritWealth α β p) ^ ((1 + α) / 2 - 1)) /
         (p 0 ^ α * p 1 ^ ((1 - α) / 2)) = fn29Const α p := by
@@ -481,7 +482,7 @@ theorem fn29Indirect_hasDerivAt_critWealth {α β : ℝ} (hα0 : 0 < α) (hα1 :
       rw [← heq']
       ring
     rw [hstep, hstep2, hratio]
-    field_simp <;> ring
+    field_simp
   have hleft : HasDerivAt (fn29IndirectCorner α β p) (fn29Const α p) (fn29CritWealth α β p) := by
     have hderiv := ((Real.hasDerivAt_rpow_const (x := fn29CritWealth α β p) (p := (1 + α) / 2)
       (Or.inl hw.ne')).const_mul (2 * α ^ α * β ^ (1 - α) * (1 - α) ^ ((1 - α) / 2) /

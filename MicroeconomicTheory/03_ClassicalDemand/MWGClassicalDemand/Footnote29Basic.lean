@@ -11,8 +11,6 @@ namespace MWG.ClassicalDemand
 
 open MWG.ConsumerChoice Kreps.PreferenceProperties Filter Topology Asymptotics
 
-set_option maxHeartbeats 800000
-
 /-- Global uniqueness of the Walrasian demand: `x(p, w) = {fn29Demand p w}` for `p ≫ 0`,
 `w ≥ 0`. -/
 theorem fn29_walrasianDemand_eq {α β : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hβ : 0 < β)
@@ -165,11 +163,12 @@ theorem fn29Utility_demand_eq_indirect {α β : ℝ} (hα0 : 0 < α) (hα1 : α 
       have hs : Real.sqrt (β ^ 2 * p 2 ^ 2 / p 1 ^ 2) = β * p 2 / p 1 := by
         rw [Real.sqrt_eq_iff_eq_sq (by positivity)
           (div_nonneg (mul_nonneg hβ.le hp2.le) hp1.le)]
-        field_simp [hp1.ne'] <;> ring
+        field_simp [hp1.ne']
       rw [hs]
       have hg : (1 - α) * fn29FullIncome β p w / p 2 - 2 * β ^ 2 * p 2 / p 1 +
           2 * β * (β * p 2 / p 1) = (1 - α) * fn29FullIncome β p w / p 2 := by
-        field_simp [hp1.ne', hp2.ne'] <;> ring
+        field_simp [hp1.ne', hp2.ne']
+        ring
       rw [hg]
       have hx0 : 0 < α * fn29FullIncome β p w / p 0 := div_pos (mul_pos hα0 hW) hp0
       have hx2 : 0 < (1 - α) * fn29FullIncome β p w / p 2 := div_pos (mul_pos h1 hW) hp2
