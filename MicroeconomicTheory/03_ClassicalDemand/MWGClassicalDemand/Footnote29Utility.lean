@@ -310,7 +310,10 @@ theorem fn29Utility_strictlyQuasiconcaveOn_pos {α β : ℝ} (hα0 : 0 < α) (h�
             2 * β * (a * Real.sqrt (x 1) + (1 - a) * Real.sqrt (y 1)) := by
           rw [e]
           rcases ha.lt_or_eq with ha' | ha'
-          · exact add_pos_of_nonneg_of_pos h1 (mul_pos (show (0 : ℝ) < 1 - a by linarith) hyg)
+          · rcases lt_or_eq_of_le (show a ≤ 1 by linarith) with ha1 | ha1
+            · exact add_pos_of_nonneg_of_pos h1
+                (mul_pos (show (0 : ℝ) < 1 - a by linarith) hyg)
+            · simpa [ha1] using hxg
           · rw [ha'.symm, zero_mul, zero_add, sub_zero, one_mul]
             exact hyg
         linarith
