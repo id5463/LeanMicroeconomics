@@ -97,12 +97,9 @@ theorem fn29τ2_le {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) : fn29τ2 T ≤ 1 
   linarith
 
 /-- Rationalized form of `fn29τ2`. -/
-theorem fn29τ2_rationalized {T : ℝ} (hT : T ≠ 0) :
+theorem fn29τ2_rationalized {T : ℝ} (hT : T ≠ 0) (hT' : T ≤ 1 / 4) :
     fn29τ2 T = (1 - 2 * T - Real.sqrt (1 - 4 * T)) / (2 * T) := by
-  have hnn : 0 ≤ 1 - 4 * T := by
-    by_contra h
-    push Not at h
-    exact hT (ne_of_gt (by linarith))
+  have hnn : 0 ≤ 1 - 4 * T := by linarith
   have hs : Real.sqrt (1 - 4 * T) ^ 2 = 1 - 4 * T := Real.sq_sqrt hnn
   have hden : 1 - 2 * T + Real.sqrt (1 - 4 * T) ≠ 0 := by
     intro h
@@ -131,7 +128,7 @@ theorem fn29_one_add_τ2_inv {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
       (1 + Real.sqrt (1 - 4 * T)) / (1 - 2 * T + Real.sqrt (1 - 4 * T)) := by
     unfold fn29τ2
     field_simp [hden.ne']
-    ring
+    ring_nf
   rw [hstep, one_div_div, div_eq_iff hnum.ne']
   nlinarith [hs]
 
@@ -203,22 +200,13 @@ theorem fn29_demand1 {t : ℝ} (ht : 0 ≤ t) :
   have hW : fn29FullIncome fn29β (fn29p1 t) fn29w = 19 / 4 := by
     norm_num [fn29FullIncome, fn29β, fn29p1, fn29p0, priceLine, fn29w]
   rw [fn29Demand_interior fn29α_pos fn29α_lt fn29β_pos (fn29p1_pos ht) hc, hW]
-  have h0 : fn29p1 t 0 = 1 + t := by simp [fn29p1, priceLine]
-  have h1 : fn29p1 t 1 = 1 := by simp [fn29p1, fn29p0, priceLine]
-  have h2 : fn29p1 t 2 = 1 := by simp [fn29p1, fn29p0, priceLine]
-  have hb : fn29β = 1 := rfl
+  simp only [fn29α, fn29β, fn29p1, fn29p0, priceLine]
   funext l
   fin_cases l
-  · simp only [fn29_vec3_zero, fn29α]
-    rw [h0]
-    field_simp
-    ring
-  · simp only [fn29_vec3_one, fn29β]
-    rw [h1, h2]
-    norm_num
-  · simp only [fn29_vec3_two, fn29α, fn29β]
-    rw [h1, h2]
-    norm_num
+  · simp [fn29_vec3_zero]
+    field_simp <;> ring_nf
+  · simp [fn29_vec3_one]
+  · simp [fn29_vec3_two]
 
 /-- Demand on good 1 along tax 1's price path. -/
 theorem fn29_demand1_zero {t : ℝ} (ht : 0 ≤ t) :
@@ -238,7 +226,6 @@ theorem fn29_revenue1 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hd : (19 - 40 * T) ≠ 0 := by linarith
   unfold fn29τ1
   field_simp [hd]
-  ring
 
 /-- Equal-revenue identity for tax 2: `τ₂(T) x₂(p²(τ₂(T)), w) = T`. -/
 theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
@@ -249,10 +236,13 @@ theorem fn29_revenue2 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     have hS : 0 ≤ Real.sqrt (1 - 4 * T) := Real.sqrt_nonneg _
     linarith
   rw [fn29_demand2_one hT hT']
+  have hnum : 1 + Real.sqrt (1 - 4 * T) ≠ 0 := by
+    have hS : 0 ≤ Real.sqrt (1 - 4 * T) := Real.sqrt_nonneg _
+    linarith
   have hkey : fn29τ2 T * (1 / (1 + fn29τ2 T)) ^ 2 = T := by
-    rw [hinv, mul_pow, one_pow]
+    rw [hinv]
     unfold fn29τ2
-    field_simp [hden.ne']
+    field_simp [hden.ne', hnum]
     nlinarith [hs]
   have hsq : (1 / (1 + fn29τ2 T)) ^ 2 = 1 / (1 + fn29τ2 T) ^ 2 := by
     rw [div_pow, one_pow]
@@ -406,7 +396,6 @@ theorem fn29_exp_p0_of_p1 {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
   have hb : fn29β = 1 := rfl
   rw [hp1, hp2, hb]
   field_simp
-  ring
 
 /-- Expenditure at `p¹(t)` for `u⁰ = v(p⁰, w)`. -/
 theorem fn29_exp_p1_u0 {t : ℝ} (ht : 0 ≤ t) :
@@ -444,7 +433,6 @@ theorem fn29_exp_p1_u0 {t : ℝ} (ht : 0 ≤ t) :
     rw [Real.rpow_neg hx.le, inv_inv]
   rw [← hinv]
   field_simp
-  ring
 
 /-- The `fn29Exp` form of the expenditure at `p¹(t)` for `u⁰ = v(p⁰, w)`. -/
 theorem fn29_exp_p1_u0_exp {t : ℝ} (ht : 0 ≤ t) :
@@ -461,6 +449,9 @@ theorem fn29_dwl_ev1_eq {t : ℝ} (ht : 0 ≤ t) (ht1 : t ≤ 1) :
       fn29DwlEV1 t := by
   rw [equivalentVariation, fn29_exp_p0_of_p1 ht ht1, fn29_exp_self_p0,
     fn29_demand1_zero ht, fn29DwlEV1, fn29w]
+  have h10 : 10 + t * 10 ≠ 0 := by positivity
+  have h40 : 40 + t * 40 ≠ 0 := by positivity
+  field_simp [h10, h40]
   ring
 
 /-- Hicksian demand on good 1 at `p¹(t)`, `u⁰`. -/
@@ -531,7 +522,7 @@ theorem fn29_av1_eq {t : ℝ} (ht : 0 ≤ t) :
       · rw [Set.uIcc_of_le h] at hs
         linarith [hs.1]
       · rw [Set.uIcc_of_ge h] at hs
-        linarith [hs.2]
+        linarith [hs.1]
     rw [fn29_demand1_line hs0]
     have hdiv : (19 : ℝ) / (40 * s) = (19 / 40) * s⁻¹ := by
       rw [div_eq_mul_inv, div_eq_mul_inv, mul_inv, ← mul_assoc]
@@ -592,8 +583,8 @@ theorem fn29_exp_p2_u0 {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
       (show (0 : ℝ) ≤ (20 / 9) * fn29Const fn29α fn29p0 by positivity)
     nlinarith [hmul, hC']
   rw [fn29Exp, ite_eq_right (not_le.mpr hpos), ite_eq_right (not_le.mpr hcrit), hCeq]
-  have hp1 : fn29p0 1 = 1 := fn29p0_one
-  have hp2 : fn29p0 2 = 1 := fn29p0_two
+  have hp1 : fn29p2 (fn29τ2 T) 1 = 1 + fn29τ2 T := by simp [fn29p2, priceLine]
+  have hp2 : fn29p2 (fn29τ2 T) 2 = 1 := by simp [fn29p2, fn29p0, priceLine]
   have hb : fn29β = 1 := rfl
   rw [hp1, hp2, hb]
   field_simp [hCne, hx.ne']
@@ -665,7 +656,7 @@ theorem fn29_av2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     intro s hs
     rw [fn29_demand2_line (hmem s hs)]
     have hneg : s ^ (-2 : ℤ) = (s ^ 2)⁻¹ := by
-      rw [zpow_neg, zpow_natCast]
+      rw [zpow_neg]
     rw [hneg, one_div]
   rw [intervalIntegral.integral_congr hcongr]
   have hderiv : ∀ s ∈ Set.uIcc (1 + fn29τ2 T) 1,
@@ -676,14 +667,14 @@ theorem fn29_av2_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
       (hasDerivAt_inv hs0).neg
     refine hd1.congr_deriv ?_
     have hval : s ^ (-2 : ℤ) = (s ^ 2)⁻¹ := by
-      rw [zpow_neg, zpow_natCast]
+      rw [zpow_neg]
     rw [hval]
     ring
   have hint : IntervalIntegrable (fun s : ℝ => s ^ (-2 : ℤ)) volume (1 + fn29τ2 T) 1 := by
     apply ContinuousOn.intervalIntegrable
     refine ContinuousOn.zpow₀ continuousOn_id (-2) ?_
     intro s hs
-    exact Or.inl (by linarith [hmem s hs])
+    exact Or.inl (ne_of_gt (by linarith [hmem s hs]))
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]
   field_simp
   ring
@@ -737,7 +728,6 @@ theorem fn29DwlEV1T_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
       Real.div_rpow h4 (by norm_num : (0 : ℝ) ≤ 19), inv_div]
   have hcoef : (40 * T / (19 - 40 * T)) / (10 * (19 / (19 - 40 * T))) = (40 * T / 19) / 10 := by
     field_simp [hd]
-    ring
   rw [fn29DwlEV1, fn29DwlEV1T, hpow, h1]
   unfold fn29τ1
   rw [hcoef]
@@ -757,7 +747,6 @@ theorem fn29DwlCV1T_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
     unfold fn29τ1
     rw [show (1 : ℝ) - 40 * T / 19 = (19 - 40 * T) / 19 by ring]
     field_simp [hd]
-    ring
   have hdiv : (1 - 40 * T / 19) ^ (9 / 10 : ℝ) / (1 - 40 * T / 19) =
       (1 - 40 * T / 19) ^ (-(1 / 10 : ℝ)) := by
     have hexp : -(1 / 10 : ℝ) = (9 / 10 : ℝ) - 1 := by norm_num
@@ -786,7 +775,7 @@ theorem fn29DwlAV1T_eq {T : ℝ} (hT : 0 < T) (hT' : T ≤ 1 / 8) :
   have hfrac : 19 * fn29τ1 T / (40 * (1 + fn29τ1 T)) = T := by
     have hτ' : fn29τ1 T = 40 * T / (19 - 40 * T) := rfl
     have h1' : 1 + fn29τ1 T = 19 / (19 - 40 * T) := fn29_one_add_τ1 hT'
-    rw [hτ', h1']
+    rw [h1', hτ']
     field_simp [hd]
     ring
   rw [fn29DwlAV1, fn29DwlAV1T, hlog, hfrac]
@@ -844,7 +833,7 @@ theorem fn29DwlEV1T_expansion :
     ring
   set H : ℝ → ℝ := fun T => -1 + (1 - 40 * T / 19) ^ (-(9 / 10 : ℝ)) with hH
   have hD : ∀ᶠ T in 𝓝 (0 : ℝ), HasDerivAt fn29DwlEV1T (H T) T := by
-    filter_upwards [lt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
+    filter_upwards [gt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
     have hu : (0 : ℝ) < 1 - 40 * T / 19 := by linarith
     have h1 : HasDerivAt (fun s : ℝ => (1 - 40 * s / 19) ^ (1 / 10 : ℝ))
         (-(40 / 19) * (1 / 10 : ℝ) * (1 - 40 * T / 19) ^ (-(9 / 10 : ℝ))) T := by
@@ -873,8 +862,6 @@ theorem fn29DwlEV1T_expansion :
     norm_num
   have hF0 : fn29DwlEV1T 0 = 0 := by
     rw [hF]
-    have hbase : (1 : ℝ) - 40 * 0 / 19 = 1 := by norm_num
-    rw [hbase, Real.one_rpow]
     norm_num
   have hH0 : H 0 = 0 := by
     simp only [hH]
@@ -895,7 +882,7 @@ theorem fn29DwlCV1T_expansion :
   set H : ℝ → ℝ := fun T => -(1 - 40 * T / 19) ^ (-(1 / 10 : ℝ)) +
     (1 - 4 * T / 19) * (1 - 40 * T / 19) ^ (-(11 / 10 : ℝ)) with hH
   have hD : ∀ᶠ T in 𝓝 (0 : ℝ), HasDerivAt fn29DwlCV1T (H T) T := by
-    filter_upwards [lt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
+    filter_upwards [gt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
     have hu : (0 : ℝ) < 1 - 40 * T / 19 := by linarith
     have h1 : HasDerivAt (fun s : ℝ => (1 - 40 * s / 19) ^ (-(1 / 10 : ℝ)))
         (-(40 / 19) * (-(1 / 10 : ℝ)) * (1 - 40 * T / 19) ^ (-(11 / 10 : ℝ))) T := by
@@ -945,8 +932,6 @@ theorem fn29DwlCV1T_expansion :
     norm_num
   have hF0 : fn29DwlCV1T 0 = 0 := by
     rw [hF]
-    have hbase : (1 : ℝ) - 40 * 0 / 19 = 1 := by norm_num
-    rw [hbase, Real.one_rpow]
     norm_num
   have hH0 : H 0 = 0 := by
     simp only [hH]
@@ -967,7 +952,7 @@ theorem fn29DwlAV1T_expansion :
     ring
   set H : ℝ → ℝ := fun T => (1 - 40 * T / 19)⁻¹ - 1 with hH
   have hD : ∀ᶠ T in 𝓝 (0 : ℝ), HasDerivAt fn29DwlAV1T (H T) T := by
-    filter_upwards [lt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
+    filter_upwards [gt_mem_nhds (show (0 : ℝ) < 19 / 40 by norm_num)] with T hT
     have hu : (0 : ℝ) < 1 - 40 * T / 19 := by linarith
     have h1 : HasDerivAt (fun s : ℝ => Real.log (1 - 40 * s / 19))
         (-(40 / 19) / (1 - 40 * T / 19)) T :=
@@ -993,8 +978,6 @@ theorem fn29DwlAV1T_expansion :
     simpa only [hH] using h1.sub_const 1
   have hF0 : fn29DwlAV1T 0 = 0 := by
     rw [hF]
-    have hbase : (1 : ℝ) - 40 * 0 / 19 = 1 := by norm_num
-    rw [hbase, Real.log_one]
     norm_num
   have hH0 : H 0 = 0 := by
     simp only [hH]
@@ -1015,7 +998,7 @@ theorem fn29DwlCV2T_expansion :
     ring
   set H : ℝ → ℝ := fun T => -1 + (Real.sqrt (1 - 4 * T))⁻¹ with hH
   have hD : ∀ᶠ T in 𝓝 (0 : ℝ), HasDerivAt fn29DwlCV2T (H T) T := by
-    filter_upwards [lt_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)] with T hT
+    filter_upwards [gt_mem_nhds (show (0 : ℝ) < 1 / 4 by norm_num)] with T hT
     have hvT : (0 : ℝ) < 1 - 4 * T := by linarith
     have hsq : (0 : ℝ) < Real.sqrt (1 - 4 * T) := Real.sqrt_pos.2 hvT
     have h1 : HasDerivAt (fun s : ℝ => Real.sqrt (1 - 4 * s))
@@ -1036,8 +1019,10 @@ theorem fn29DwlCV2T_expansion :
       rw [hv0] at h
       exact h
     have h2 : HasDerivAt (fun s : ℝ => (Real.sqrt (1 - 4 * s))⁻¹)
-        (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 :=
-      h1.inv (by rw [Real.sqrt_one]; norm_num)
+        (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := by
+      have hbase : (1 : ℝ) - 4 * 0 = 1 := by norm_num
+      simpa only [hbase, Real.sqrt_one] using
+        h1.inv (by rw [hbase, Real.sqrt_one]; norm_num)
     have h3 : HasDerivAt (fun s : ℝ => -1 + (Real.sqrt (1 - 4 * s))⁻¹)
         (-(-4 / (2 * Real.sqrt 1)) / (Real.sqrt 1) ^ 2) 0 := h2.const_add (-1)
     have hH0 : H = fun s : ℝ => -1 + (Real.sqrt (1 - 4 * s))⁻¹ := by
@@ -1048,8 +1033,6 @@ theorem fn29DwlCV2T_expansion :
     norm_num
   have hF0 : fn29DwlCV2T 0 = 0 := by
     rw [hF]
-    have hbase : (1 : ℝ) - 4 * 0 = 1 := by norm_num
-    rw [hbase, Real.sqrt_one]
     norm_num
   have hH0 : H 0 = 0 := by
     simp only [hH]
@@ -1083,14 +1066,14 @@ theorem eventually_lt_of_taylor2 {F G : ℝ → ℝ} {c₁ d₁ c₂ d₂ : ℝ}
   have hF' := hF.mono hle
   have hG' := hG.mono hle
   have hT1 : ∀ᶠ T in 𝓝[>] (0 : ℝ), T < 1 :=
-    (lt_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono hle
+    (gt_mem_nhds (show (0 : ℝ) < 1 by norm_num)).filter_mono hle
   rcases hlt with hc | ⟨hc, hd⟩
   · set ε := (c₂ - c₁) / 4 with hε
     have hε0 : 0 < ε := by rw [hε]; linarith
     have hden : 0 < 4 * (|d₁ - d₂| + 1) := by positivity
     have hbound : 0 < (c₂ - c₁) / (4 * (|d₁ - d₂| + 1)) := div_pos hc hden
     have hgt : ∀ᶠ T in 𝓝[>] (0 : ℝ), T < (c₂ - c₁) / (4 * (|d₁ - d₂| + 1)) :=
-      (lt_mem_nhds hbound).filter_mono hle
+      (gt_mem_nhds hbound).filter_mono hle
     filter_upwards [hF'.def hε0, hG'.def hε0, self_mem_nhdsWithin, hT1, hgt]
       with T hFT hGT hT0 hTlt hTb
     have hT : 0 < T := hT0
